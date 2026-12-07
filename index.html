@@ -247,8 +247,8 @@ select{width:100%;background:var(--card2);border:1px solid var(--line);color:var
     <label class="shot" id="o-shotOut"></label>
     <p class="hint">Trade encore en cours ? Laisse vide, tu l'ajouteras plus tard.</p>
 
-    <div class="step"><b>🧠</b>Mon analyse (pour le robot)</div>
-    <p class="hint" style="margin-top:0">Décris ton raisonnement avec tes mots. Plus c'est précis, plus le robot pourra apprendre ta méthode. Tout est facultatif.</p>
+    <div class="step"><b>🧠</b><span id="anTitle">Mon analyse</span></div>
+    <p class="hint" style="margin-top:0" id="anHint"></p>
     <label class="fld" style="display:block;margin-top:10px"><span>Contexte sur l'UT d'analyse</span><textarea id="an_htf" rows="2" placeholder="Tendance, structure, ce que je vois en D1 / H4…"></textarea></label>
     <label class="fld" style="display:block;margin-top:10px"><span>Ma zone (POI) et pourquoi</span><textarea id="an_zone" rows="2" placeholder="Quel bloc / FVG, où exactement, pourquoi cette zone…"></textarea></label>
     <label class="fld" style="display:block;margin-top:10px"><span>Liquidité</span><textarea id="an_liq" rows="2" placeholder="Quelle liquidité a été prise ? Laquelle je vise ?"></textarea></label>
@@ -647,6 +647,9 @@ function renderOpen(){
   shot("o-shot",O,"img","Capture de l'entrée",renderOpen);
   shot("o-shotOut",O,"imgOut","Capture de la sortie",renderOpen);
   renderXs();
+  const coach=!!(ACC&&ACC.id==="akinochoalim");
+  $("anTitle").textContent=coach?"Mon analyse (pour le robot)":"Mon analyse";
+  $("anHint").textContent=coach?"Décris ton raisonnement avec tes mots. Plus c'est précis, plus le robot pourra apprendre ta méthode. Tout est facultatif.":"Décris ton raisonnement avec tes mots : écrire pourquoi tu entres t'aide à rester discipliné et à progresser. Tout est facultatif.";
   chips("o-out",OUTS_F,O,"out",{cls:v=>v==="tp"?"pos":v==="sl"?"neg":v==="open"?"":""},()=>{applyOut();renderOpen()});
   const closing=O.out&&O.out!=="open";
   $("resBox").style.display=closing?"block":"none";
