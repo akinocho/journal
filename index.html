@@ -121,12 +121,50 @@ nav .dot{position:absolute;top:2px;left:55%;background:var(--blue);color:#fff;bo
 .rt{background:var(--card2);border-radius:14px;padding:12px;margin:8px 0}
 .rt .meta{color:var(--mut);font-size:13px;margin-top:4px}
 .rt .imgs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.rt .imgs img{width:100%;border-radius:8px;cursor:pointer}
+/* ===== Tableau de bord ===== */
+@keyframes kofUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes kofGlow{0%,100%{box-shadow:0 0 0 0 rgba(233,185,73,0)}50%{box-shadow:0 0 22px 0 rgba(233,185,73,.18)}}
+.anim>*{animation:kofUp .5s cubic-bezier(.2,.7,.2,1) both}
+.anim>*:nth-child(2){animation-delay:.05s}.anim>*:nth-child(3){animation-delay:.1s}.anim>*:nth-child(4){animation-delay:.15s}.anim>*:nth-child(5){animation-delay:.2s}.anim>*:nth-child(6){animation-delay:.25s}.anim>*:nth-child(n+7){animation-delay:.3s}
+.hero{background:radial-gradient(120% 140% at 0% 0%,rgba(233,185,73,.16),transparent 60%),var(--card);border:1px solid var(--gold2);border-radius:20px;padding:18px;margin:12px 0;animation:kofGlow 4s ease-in-out infinite}
+.hero small{color:var(--gold);font-weight:800;letter-spacing:1.4px;text-transform:uppercase;font-size:11px}
+.hero .big{font-size:40px;font-weight:900;line-height:1.1;margin:6px 0 2px;display:block;padding:0;border-radius:0}
+.hero .sub2{color:var(--mut);font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kpi{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px 8px;text-align:center}
+.kpi b{display:block;font-size:18px;font-weight:800}.kpi span{font-size:11px;color:var(--mut);line-height:1.2;display:block;margin-top:2px}
+.kpi.g b{color:var(--green)}.kpi.n b{color:var(--red)}.kpi.y b{color:var(--gold)}
+.curve{width:100%;height:170px;display:block}
+.curve .ln{fill:none;stroke:var(--gold);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.curve.draw .ln{stroke-dasharray:var(--L);stroke-dashoffset:var(--L);animation:kofDraw 1.4s ease-out forwards}
+@keyframes kofDraw{to{stroke-dashoffset:0}}
+.curve .ar{fill:url(#kofGrad)}.curve .zl{stroke:var(--line);stroke-dasharray:4 4}
+.curve text{fill:var(--mut);font-size:10px}
+.mk{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:14px;margin:8px 0}
+.mk.best{border-color:var(--gold2)}
+.mk .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mk .hd b{font-size:16px}.mk .nt{font-weight:900;font-size:18px}
+.mk .row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px;text-align:center}
+.mk .row div{font-size:11px;color:var(--mut)}.mk .row div b{display:block;color:var(--txt);font-size:14px}
+.cmp{margin:6px 0 2px}.cmp .lb{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}
+.cmp .tr{position:relative;height:12px;background:var(--card2);border-radius:99px;overflow:hidden}
+.cmp .tr::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--line)}
+.cmp .tr i{position:absolute;top:0;bottom:0;border-radius:99px;transition:width 1s cubic-bezier(.2,.7,.2,1)}
+.rank{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.rank:last-child{border-bottom:0}.rank .ic{font-size:22px}.rank small{display:block;color:var(--mut)}
+.filters{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}.filters::-webkit-scrollbar{display:none}
+.filters .chip{flex:none;padding:8px 12px;font-size:14px}
+select{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:11px;font-size:15px;font-family:inherit}
+.sumline{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut);margin:8px 0 2px;flex-wrap:wrap}
+.sumline b{color:var(--txt)}
+.seg{display:inline-block;font-size:11px;padding:3px 8px;border-radius:99px;margin-left:6px;font-weight:700;vertical-align:middle;background:rgba(233,185,73,.15);color:var(--gold)}
+@media (prefers-reduced-motion:reduce){.anim>*,.hero,.curve.draw .ln{animation:none!important}}
 </style>
 </head>
 <body>
 <header>
   <div class="brand"><small>King of Forex</small>Coach Discipline</div>
-  <div class="streak" id="streak">🔥 0</div>
+  <div style="display:flex;gap:8px;align-items:center"><button class="streak" id="cloudBtn" style="font-family:inherit;color:var(--txt);cursor:pointer" title="Compte et synchronisation">☁️</button><div class="streak" id="streak">🔥 0</div></div>
 </header>
 
 <main>
@@ -154,6 +192,7 @@ nav .dot{position:absolute;top:2px;left:55%;background:var(--blue);color:#fff;bo
   <p class="sub" id="formSub">Remplis tout ici. Si le trade est encore en cours, choisis « ⏳ En cours » au point 9 et complète-le plus tard depuis l'historique.</p>
   <div class="card" id="tradeForm">
     <div class="step"><b>1</b>Paire / actif</div>
+    <label class="fld" style="display:block;margin-bottom:8px"><span>Date et heure d'entrée</span><input type="datetime-local" id="oDate"></label>
     <button class="picker empty" id="pairBtn"><span>Choisir la paire…</span><span>▾</span></button>
 
     <div class="step"><b>2</b>Sens</div>
@@ -176,10 +215,23 @@ nav .dot{position:absolute;top:2px;left:55%;background:var(--blue);color:#fff;bo
     <p class="hint" id="rrHint"></p>
 
     <div class="step"><b>5</b>Confirmation</div>
-    <div class="lbl">Unité de temps</div>
+    <div class="lbl">Unité de temps d'analyse</div>
+    <div class="chips" id="o-tfA"></div>
+    <div class="lbl">Unité de temps d'entrée</div>
     <div class="chips" id="o-tf"></div>
-    <div class="lbl">Type</div>
+    <div class="lbl">Session</div>
+    <div class="chips" id="o-sess"></div>
+    <div class="lbl">Confirmations, zone institutionnelle et liquidité</div>
     <div class="chips" id="o-confs"></div>
+    <div class="lbl">Fibonacci (zone d'entrée)</div>
+    <div class="chips" id="o-fib"></div>
+    <div class="lbl">Tendance</div>
+    <div class="chips" id="o-trend"></div>
+    <div class="lbl">Type de trade</div>
+    <div class="chips" id="o-ttype"></div>
+    <div class="lbl">Structure</div>
+    <div class="chips" id="o-struct"></div>
+    <p class="hint" id="structHint"></p>
 
     <div class="step"><b>6</b>J'ai respecté mon plan ?</div>
     <div class="chips" id="o-plan"></div>
@@ -220,25 +272,28 @@ nav .dot{position:absolute;top:2px;left:55%;background:var(--blue);color:#fff;bo
   </div>
   </div>
   <h2>Historique</h2>
-  <p class="sub">Touche un trade pour voir sa fiche complète et le partager.</p>
+  <p class="sub">Filtre tes trades, puis touche-en un pour voir sa fiche complète.</p>
+  <div class="card">
+    <div class="filters" id="hf-res"></div>
+    <div class="filters" id="hf-mkt"></div>
+    <div class="filters" id="hf-per"></div>
+    <select id="hf-pair"></select>
+    <div class="sumline" id="hf-sum"></div>
+  </div>
   <div class="card" id="history"></div>
 </section>
 
 <!-- STATS -->
 <section class="view" id="v-stats">
-  <div class="chips" id="periods" style="margin-top:6px"></div>
-  <div class="card score"><b id="s-score">–</b><span>Score de discipline (plan respecté)</span></div>
-  <div class="grid2">
-    <div class="mini"><b id="s-n">0</b><span>Trades clôturés</span></div>
-    <div class="mini"><b id="s-r">0R</b><span>Résultat total</span></div>
-    <div class="mini"><b id="s-wr">–</b><span>Taux de réussite</span></div>
-    <div class="mini"><b id="s-rd">0R</b><span>Résultat si plan respecté</span></div>
-    <div class="mini"><b id="s-usd">–</b><span>Gain / perte en $</span></div>
-    <div class="mini"><b id="s-pips">–</b><span>Pips</span></div>
-  </div>
-  <div class="card"><h2>Mes confirmations</h2><p class="sub">Laquelle te rapporte vraiment ?</p><div id="s-confs"></div></div>
+  <div class="filters" id="periods" style="margin-top:6px"></div>
+  <div class="filters" id="pmkts"></div>
+  <div id="dash"></div>
+  <div class="card"><h2>⚖️ Comparaison par marché</h2><p class="sub">D'où vient vraiment ta performance.</p><div id="s-cmp"></div></div>
+  <div class="card"><h2>🏆 Classement automatique</h2><div id="s-rank"></div></div>
+  <div class="card"><h2>🔬 Analyse de mes habitudes</h2><p class="sub">Quelles conditions te rapportent, lesquelles te coûtent.</p>
+    <div class="filters" id="s-dim"></div><div id="s-habit"></div></div>
   <div class="card"><h2>Mes paires</h2><div id="s-pairs"></div></div>
-  <div class="card"><h2>Mes erreurs</h2><div id="s-errs"></div></div>
+  <div class="card"><h2>💸 Les erreurs qui me coûtent le plus</h2><div id="s-errs"></div></div>
   <div class="card"><h2>Mes émotions</h2><div id="s-emos"></div></div>
   <div id="s-insight"></div>
   <button class="btn main" onclick="go('v-report')">🗓️ Voir mon rapport de la semaine</button>
@@ -255,6 +310,7 @@ nav .dot{position:absolute;top:2px;left:55%;background:var(--blue);color:#fff;bo
 
 <!-- RÈGLES -->
 <section class="view" id="v-rules">
+  <div class="card" id="accCard"></div>
   <div class="card"><h2>Mon profil</h2><input id="setName" placeholder="Ton prénom ou pseudo (affiché sur ton rapport)"></div>
   <div class="card">
     <h2>Mes limites</h2>
@@ -263,6 +319,7 @@ nav .dot{position:absolute;top:2px;left:55%;background:var(--blue);color:#fff;bo
     <div class="set"><span>Pertes (SL) max par jour</span><input type="number" id="setLoss" min="1" max="10"></div>
     <div class="set"><span>Pause obligatoire après une perte (minutes)</span><input type="number" id="setPause" min="0" max="240" step="5"></div>
     <div class="set"><span>Risque habituel par trade (%)</span><input type="number" id="setRisk" min="0.1" max="5" step="0.1"></div>
+    <div class="set"><span>Capital de départ ($) pour la courbe</span><input type="number" id="setCap" min="0" step="1"></div>
   </div>
   <div class="card">
     <h2>Les règles d'or</h2>
@@ -278,6 +335,11 @@ nav .dot{position:absolute;top:2px;left:55%;background:var(--blue);color:#fff;bo
     <button class="btn ghost" id="bkCopy">Copier ma sauvegarde</button>
     <textarea id="bkIn" rows="3" placeholder="Colle ici une sauvegarde pour la restaurer" style="margin-top:12px"></textarea>
     <button class="btn ghost" id="bkLoad">Restaurer</button>
+  </div>
+  <div class="card">
+    <h2>Exporter mon journal</h2>
+    <p class="sub">Crée un fichier avec tous tes trades <b>et leurs captures</b>. Envoie-le à ton coach pour l'analyse (et le robot KING OF FOREX).</p>
+    <button class="btn main" id="exportJ">📦 Exporter mon journal</button>
   </div>
 </section>
 </main>
@@ -331,7 +393,24 @@ const CATS={
  "Actions":["AAPL (Apple)","TSLA (Tesla)","NVDA (Nvidia)","AMZN (Amazon)","MSFT (Microsoft)","META (Meta)","GOOGL (Google)","NFLX (Netflix)","AMD","COIN (Coinbase)","BABA (Alibaba)","DIS (Disney)","KO (Coca-Cola)","JPM (JP Morgan)","V (Visa)"]
 };
 const TFS=["M1","M3","M5","M15","M30","H1","H4"];
-const CONFS=["CHoCH","BOS","Englobante","Pin bar","Rejet de zone","FVG","Liquidité prise","Autre"];
+const TFA=["M15","M30","H1","H4","D1","W1"];
+const SESS=["Asie","Londres","New York","Londres + New York"];
+function guessSess(ts){const h=new Date(ts).getUTCHours();return h<7?"Asie":h<12?"Londres":h<16?"Londres + New York":h<21?"New York":"Asie"}
+const MKTS=["Gold","Autres métaux","Forex","Indices synthétiques","Autres marchés"];
+const MKI={"Gold":"🥇","Autres métaux":"🥈","Forex":"💱","Indices synthétiques":"🎲","Autres marchés":"📈"};
+function mkt(p){p=String(p||"").toUpperCase();
+  if(/^XAU/.test(p)||p==="GOLD")return "Gold";
+  if(/^(XAG|XPT|XPD|SILVER)/.test(p)||/COPPER|XCU/.test(p))return "Autres métaux";
+  if(/VOLATILITY|BOOM|CRASH|STEP|JUMP|RANGE BREAK|DRIFT|DEX|VOL OVER|MULTI STEP|SKEW|HYBRID/.test(p))return "Indices synthétiques";
+  const fx=[...CATS["Forex majeures"],...CATS["Forex croisées"],...CATS["Forex exotiques"]];
+  if(fx.includes(p)||/^[A-Z]{6}$/.test(p)&&!/^(XAU|XAG|BTC|ETH)/.test(p)&&/(USD|EUR|GBP|JPY|CHF|AUD|NZD|CAD)/.test(p))return "Forex";
+  return "Autres marchés"}
+const CONFS=["CHoCH","BOS","Inducement","Bloc de contrat","Bloc des acheteurs","Bloc des vendeurs","Bloc décisionnel","Bloc extrême","Pin bar","Rejet de zone","FVG","Liquidité prise","Autre"];
+const FIBS=[["Au-dessus de 50 %","above"],["Sur 50 %","at"],["En dessous de 50 %","below"]];
+const FIBL={above:"Au-dessus de 50 %",at:"Sur 50 %",below:"En dessous de 50 %"};
+const TTYPES=["Continuation","Retracement"];
+const TRENDS=["Tendance haussière","Tendance baissière","Consolidation"];
+const STRUCTS=["Structure interne","Grande structure"];
 const RESULTS=[["-1R",-1],["-0,5R",-0.5],["BE",0],["+1R",1],["+2R",2],["+3R",3],["+4R",4],["+5R",5]];
 const OUTS=[["🎯 TP touché","tp"],["🛑 SL touché","sl"],["⚖️ Break-even","be"],["✋ Clôture manuelle","manual"]];
 const OUTL={tp:"🎯 TP touché",sl:"🛑 SL touché",be:"⚖️ Break-even",manual:"✋ Clôture manuelle"};
@@ -345,7 +424,8 @@ try{const raw=localStorage.getItem(KEY);if(raw){const d=JSON.parse(raw);S=Object
 S.myPairs=S.myPairs||[];if(!S.mig3){S.settings.tpMax=3;S.mig3=1;}S.recent=S.recent||[];
 // anciennes données
 S.trades.forEach(t=>{if(!t.status){t.status="closed";t.closedTs=t.ts;if(t.imgs){t.imgIn=t.imgs.find(k=>k.endsWith("_in"))||null;t.imgOut=t.imgs.find(k=>k.endsWith("_out"))||null}if(t.plan!==undefined&&t.planEntry===undefined)t.planEntry=t.plan}t.errs=t.errs||[];t.confs=t.confs||[]});
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(quiet){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(!quiet)syncSoon()}
+const touchSet=()=>{S.setUp=Date.now()};
 
 const $=id=>document.getElementById(id);
 const dayKey=ts=>{const d=new Date(ts);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
@@ -370,7 +450,9 @@ const idb=(()=>{let p;
   return{set:(k,v)=>tx("readwrite",s=>s.put(v,k)),get:k=>tx("readonly",s=>s.get(k)),del:k=>tx("readwrite",s=>s.delete(k))};
 })();
 const imgCache=new Map();
-async function getImg(k){if(!k)return null;if(imgCache.has(k))return imgCache.get(k);try{const v=await idb.get(k);if(v)imgCache.set(k,v);return v}catch(e){return null}}
+async function getImg(k){if(!k)return null;if(imgCache.has(k))return imgCache.get(k);let v=null;try{v=await idb.get(k)}catch(e){}
+  if(!v&&ACC){try{const r=await api({a:"img-get",k});if(r&&r.v){v=r.v;idb.set(k,v).catch(()=>{});(S.upImgs=S.upImgs||{})[k]=1}}catch(e){}}
+  if(v)imgCache.set(k,v);return v}
 async function putImg(k,v){try{await idb.set(k,v);imgCache.set(k,v);return k}catch(e){toast("Capture non enregistrée (mémoire du téléphone)");return null}}
 function compress(file){return new Promise((res,rej)=>{const img=new Image();const u=URL.createObjectURL(file);
   img.onload=()=>{const k=Math.min(1,1400/Math.max(img.width,img.height));const w=Math.round(img.width*k),h=Math.round(img.height*k);
@@ -519,6 +601,8 @@ $("pairAdd").onclick=()=>{const v=$("pairCustom").value.trim().toUpperCase();if(
 function blankO(){return{img:null,imgOut:null,riskPct:undefined,confs:[],errs:[]}}
 let O=blankO(),editingId=null;
 const OUTS_F=[["⏳ En cours","open"],...OUTS];
+function toLocalInput(ts){const d=new Date(ts);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)}
+function dateVal(){const v=$("oDate").value;if(!v)return null;const t=new Date(v).getTime();return isNaN(t)?null:t}
 function rr(entry,sl,tp){if(entry==null||sl==null||tp==null)return null;const a=Math.abs(entry-sl);if(!a)return null;return Math.abs(tp-entry)/a}
 function applyOut(){
   $("oR").value="";
@@ -531,8 +615,17 @@ function renderOpen(){
   chips("o-dir",[["▲ Achat","buy"],["▼ Vente","sell"]],O,"dir",{cls:v=>v,big:true},renderOpen);
   const rp=[0.25,0.5,1,1.5,2,3];if(O.riskPct===undefined)O.riskPct=S.settings.risk;if(!rp.includes(O.riskPct)&&O.riskPct!=null)rp.push(O.riskPct);
   chips("o-riskPct",rp.sort((a,b)=>a-b).map(v=>[fmtN(v)+" %",v]),O,"riskPct",{cls:v=>v>2?"neg":""},renderOpen);
+  chips("o-tfA",TFA,O,"tfA",{},renderOpen);
   chips("o-tf",TFS,O,"tf",{},renderOpen);
+  if(!$("oDate").value||(!O._dateTouched&&!editingId))$("oDate").value=toLocalInput(Date.now());
+  if(O.sess===undefined&&!O._sessTouched)O.sess=guessSess(dateVal()||Date.now());
+  chips("o-sess",SESS,O,"sess",{},()=>{O._sessTouched=1;renderOpen()});
   chips("o-confs",CONFS,O,"confs",{multi:true},renderOpen);
+  chips("o-fib",FIBS,O,"fib",{},renderOpen);
+  chips("o-trend",TRENDS,O,"trend",{},renderOpen);
+  chips("o-ttype",TTYPES,O,"ttype",{},renderOpen);
+  chips("o-struct",STRUCTS,O,"struct",{},renderOpen);
+  $("structHint").textContent=O.struct==="Structure interne"?`⚠️ Structure interne : risque la moitié de ton risque habituel (ex. ${fmtN(S.settings.risk)} % → ${fmtN(S.settings.risk/2)} %). Choisis-le au point 3.`:"";
   chips("o-plan",[["👍 Oui",true],["👎 Non",false]],O,"plan",{cls:v=>v?"pos":"neg",big:true},renderOpen);
   shot("o-shot",O,"img","Capture de l'entrée",renderOpen);
   shot("o-shotOut",O,"imgOut","Capture de la sortie",renderOpen);
@@ -550,20 +643,22 @@ function renderOpen(){
 $("oR").oninput=()=>{const v=num("oR");O.r=v==null?undefined:v;renderOpen()};
 function updateRR(){const x=rr(num("oEntry"),num("oSl"),num("oTp"));$("rrHint").textContent=x?`Ratio risque/rendement : 1:${fmtN(Math.round(x*10)/10)}${x<2?" ⚠️ moins de 1:2":" ✅"}`:""}
 ["oEntry","oSl","oTp"].forEach(k=>$(k).oninput=updateRR);
+$("oDate").oninput=()=>{O._dateTouched=1};
+$("oDate").onchange=()=>{O._dateTouched=1;if(!O._sessTouched){O.sess=undefined}renderOpen()};
 const FIELDS=["oRiskUsd","oSlPips","oEntry","oSl","oTp","oR","oUsd","oPips","oExit","oNote"];
 function resetForm(){
-  O=blankO();editingId=null;FIELDS.forEach(k=>$(k).value="");
+  O=blankO();editingId=null;FIELDS.forEach(k=>$(k).value="");$("oDate").value=toLocalInput(Date.now());
   $("formTitle").textContent="Nouveau trade";$("cancelEdit").style.display="none";
 }
 $("cancelEdit").onclick=()=>{resetForm();forceUnlock=false;render()};
 async function loadEdit(id){
   const t=S.trades.find(x=>x.id===id);if(!t)return;
   resetForm();editingId=id;
-  O={pair:t.pair,dir:t.dir,riskPct:t.riskPct??null,tf:t.tf||undefined,confs:[...(t.confs||[])],plan:t.plan,
+  O={pair:t.pair,dir:t.dir,riskPct:t.riskPct??null,tfA:t.tfA||undefined,sess:t.sess||undefined,_sessTouched:1,_dateTouched:1,tf:t.tf||undefined,confs:[...(t.confs||[])],fib:t.fib||undefined,trend:t.trend||undefined,ttype:t.ttype||undefined,struct:t.struct||undefined,plan:t.plan,
      out:t.status==="open"?"open":(t.out||"manual"),r:t.status==="closed"?t.r:undefined,emo:t.emo||undefined,errs:[...(t.errs||[])],
      img:await getImg(t.imgIn),imgOut:await getImg(t.imgOut)};
   const set=(k,v)=>$(k).value=v==null?"":fmtN(Math.abs(v));
-  set("oRiskUsd",t.riskUsd);set("oSlPips",t.slPips);$("oEntry").value=t.entry??"";$("oSl").value=t.sl??"";$("oTp").value=t.tp??"";
+  $("oDate").value=toLocalInput(t.ts);set("oRiskUsd",t.riskUsd);set("oSlPips",t.slPips);$("oEntry").value=t.entry??"";$("oSl").value=t.sl??"";$("oTp").value=t.tp??"";
   set("oUsd",t.usd);set("oPips",t.pips);$("oExit").value=t.exit??"";$("oNote").value=t.note||"";
   $("formTitle").textContent=(t.status==="open"?"Compléter : ":"Modifier : ")+t.pair;$("cancelEdit").style.display="block";
   go("v-log");setTimeout(()=>$("formTitle").scrollIntoView({behavior:"smooth"}),50);
@@ -576,8 +671,10 @@ $("openSave").onclick=async()=>{
   const closing=O.out!=="open";
   const signed=v=>v==null?null:(O.r<0?-Math.abs(v):Math.abs(v));
   const t=prev||{id,ts:id};
-  Object.assign(t,{pair:O.pair,dir:O.dir,riskPct:O.riskPct??null,riskUsd:num("oRiskUsd"),slPips:num("oSlPips"),
-    entry:num("oEntry"),sl:num("oSl"),tp:num("oTp"),tf:O.tf||"",confs:O.confs||[],planEntry:O.plan,plan:O.plan,
+  const dv=dateVal();if(dv&&(O._dateTouched||prev))t.ts=dv;
+  t.up=Date.now();
+  Object.assign(t,{mkt:mkt(O.pair),tfA:O.tfA||"",sess:O.sess||"",pair:O.pair,dir:O.dir,riskPct:O.riskPct??null,riskUsd:num("oRiskUsd"),slPips:num("oSlPips"),
+    entry:num("oEntry"),sl:num("oSl"),tp:num("oTp"),tf:O.tf||"",confs:O.confs||[],fib:O.fib||"",trend:O.trend||"",ttype:O.ttype||"",struct:O.struct||"",planEntry:O.plan,plan:O.plan,
     status:closing?"closed":"open",out:closing?O.out:null,r:closing?O.r:null,
     usd:closing?signed(num("oUsd")):null,pips:closing?signed(num("oPips")):null,exit:closing?num("oExit"):null,
     emo:O.emo||"",errs:(O.errs||[]).filter(x=>x!=="Aucune"),note:$("oNote").value.trim()});
@@ -600,13 +697,13 @@ $("openSave").onclick=async()=>{
 function line(t){
   const d=new Date(t.ts);
   const res=t.status==="open"?"":`<span class="r ${t.r>0?"p":t.r<0?"n":""}">${fmtR(t.r)}</span>`;
-  const conf=[t.tf,(t.confs||[]).join(" + ")].filter(Boolean).join(" ");
+  const conf=[[t.tfA,t.tf].filter(Boolean).join("→"),t.sess,t.ttype,(t.confs||[]).join(" + ")].filter(Boolean).join(" · ");
   const money=t.status==="closed"?[t.usd!=null?fmtUsd(t.usd):"",t.pips!=null?fmtPips(t.pips):""].filter(Boolean).join(" · "):"";
   const prix=[t.entry!=null?"Entrée "+fmtN(t.entry):"",t.sl!=null?"SL "+fmtN(t.sl):"",t.tp!=null?"TP "+fmtN(t.tp):"",t.exit!=null?"Sortie "+fmtN(t.exit):""].filter(Boolean).join(" · ");
   const risk=[t.riskPct!=null?fmtN(t.riskPct)+" %":"",t.riskUsd!=null?fmtN(t.riskUsd)+" $":"",t.slPips!=null?fmtN(t.slPips)+" pips":""].filter(Boolean).join(" · ");
   const fig=(k,lbl,ph)=>k?`<figure><img data-k="${k}" alt=""><figcaption>${lbl}</figcaption></figure>`:`<figure><div class="ph">${ph}</div><figcaption>${lbl}</figcaption></figure>`;
   return `<div class="tline" data-id="${t.id}">
-    <div class="top"><div><b>${esc(t.pair)}</b> ${t.dir==="buy"?"▲ Achat":"▼ Vente"} ${statusTag(t)}</div><div style="display:flex;gap:6px;align-items:center">${res}<span class="go">›</span></div></div>
+    <div class="top"><div><b>${esc(t.pair)}</b> ${t.dir==="buy"?"▲ Achat":"▼ Vente"} ${statusTag(t)}<span class="seg">${MKI[mkt(t.pair)]} ${mkt(t.pair)}</span></div><div style="display:flex;gap:6px;align-items:center">${res}<span class="go">›</span></div></div>
     ${money?`<div class="meta" style="color:var(--txt);font-weight:700">💰 ${money}</div>`:""}
     <div class="meta">🕒 ${d.toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"})} ${d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}${t.plan===undefined?"":" · "+(t.plan?"👍 Plan respecté":"👎 Plan non respecté")}</div>
     ${prix?`<div class="meta">📍 ${esc(prix)}</div>`:""}
@@ -623,9 +720,27 @@ function bindLines(root){
   root.querySelectorAll("[data-edit]").forEach(b=>b.onclick=e=>{e.stopPropagation();loadEdit(+b.dataset.edit)});
   fillImgs(root,true);
 }
+const HF={res:"all",mkt:"all",per:"all",pair:"all",lim:40};
+const PERS=[["Tout","all"],["Aujourd'hui","day"],["Semaine","week"],["Mois","month"],["Année","year"]];
+function perFrom(per){const n=new Date();if(per==="day"){n.setHours(0,0,0,0);return n.getTime()}if(per==="week")return weekStart().getTime();if(per==="month")return new Date(n.getFullYear(),n.getMonth(),1).getTime();if(per==="year")return new Date(n.getFullYear(),0,1).getTime();return 0}
+function fchips(id,items,key,after){const box=$(id);box.innerHTML="";items.forEach(([l,v])=>{const b=document.createElement("button");b.className="chip"+(HF[key]===v?" on":"");b.textContent=l;b.onclick=()=>{HF[key]=v;HF.lim=40;after()};box.appendChild(b)})}
 function renderLists(){
-  const all=[...S.trades].sort((a,b)=>b.ts-a.ts).slice(0,60);
-  $("history").innerHTML=all.length?all.map(line).join(""):'<div class="empty">Aucun trade enregistré pour l\'instant.</div>';
+  fchips("hf-res",[["Tous","all"],["✅ Gagnants","win"],["❌ Perdants","loss"],["⏳ En cours","open"]],"res",renderLists);
+  const used=MKTS.filter(m=>S.trades.some(t=>mkt(t.pair)===m));
+  fchips("hf-mkt",[["Tous les marchés","all"],...used.map(m=>[MKI[m]+" "+m,m])],"mkt",()=>{HF.pair="all";renderLists()});
+  fchips("hf-per",PERS,"per",renderLists);
+  const pairs=[...new Set(S.trades.filter(t=>HF.mkt==="all"||mkt(t.pair)===HF.mkt).map(t=>t.pair))].sort();
+  if(HF.pair!=="all"&&!pairs.includes(HF.pair))HF.pair="all";
+  $("hf-pair").innerHTML=`<option value="all">Tous les instruments</option>`+pairs.map(p=>`<option ${p===HF.pair?"selected":""}>${esc(p)}</option>`).join("");
+  $("hf-pair").onchange=e=>{HF.pair=e.target.value;HF.lim=40;renderLists()};
+  const from=perFrom(HF.per);
+  const f=[...S.trades].filter(t=>(HF.mkt==="all"||mkt(t.pair)===HF.mkt)&&(HF.pair==="all"||t.pair===HF.pair)&&t.ts>=from
+    &&(HF.res==="all"||(HF.res==="open"?t.status==="open":t.status==="closed"&&(HF.res==="win"?t.r>0:t.r<0)))).sort((a,b)=>b.ts-a.ts);
+  const c=f.filter(t=>t.status==="closed");
+  $("hf-sum").innerHTML=`<span><b>${f.length}</b> trade${f.length>1?"s":""}</span>${c.length?`<span>Réussite <b>${Math.round(c.filter(x=>x.r>0).length/c.length*100)} %</b></span><span>Résultat <b>${fmtR(sumOf(c,"r"))}</b></span>${hasAny(c,"usd")?`<span><b>${fmtUsd(sumOf(c,"usd"))}</b></span>`:""}`:""}`;
+  const all=f.slice(0,HF.lim);
+  $("history").innerHTML=all.length?all.map(line).join("")+(f.length>HF.lim?`<button class="btn ghost" id="hfMore">Afficher plus (${f.length-HF.lim})</button>`:""):'<div class="empty">Aucun trade pour ces filtres.</div>';
+  if($("hfMore"))$("hfMore").onclick=()=>{HF.lim+=40;renderLists()};
   bindLines($("history"));
   const n=openT().length;$("navDot").style.display=n?"block":"none";$("navDot").textContent=n;
 }
@@ -645,7 +760,8 @@ function showDetail(id){
   h+=`<div class="g2" style="margin-top:12px"><button class="btn main" style="margin:0;font-size:15px;padding:13px" id="dShare">📤 Partager (image)</button><button class="btn ghost" style="margin:0" id="dText">📋 Copier le texte</button></div>`;
   h+=`<h3>Entrée</h3>`+drow("Date",fDate(t.ts))+drow("Sens",t.dir==="buy"?"▲ Achat":"▼ Vente")+drow("Prix d'entrée",t.entry!=null?fmtN(t.entry):null)+drow("Stop loss",t.sl!=null?fmtN(t.sl):null)+drow("Take profit",t.tp!=null?fmtN(t.tp):null)+drow("Ratio R:R",ratio?"1:"+fmtN(Math.round(ratio*10)/10):null)
     +drow("Risque",risk||null)+drow("Stop loss en pips",t.slPips!=null?fmtN(t.slPips)+" pips":null)
-    +drow("Confirmation — UT",t.tf||null)+drow("Confirmation — type",(t.confs||[]).length?esc(t.confs.join(" + ")):null)
+    +drow("Marché",mkt(t.pair))+drow("Session",t.sess||null)+drow("UT d'analyse",t.tfA||null)+drow("UT d'entrée",t.tf||null)+drow("Confirmation — type",(t.confs||[]).length?esc(t.confs.join(" + ")):null)
+    +drow("Fibonacci",t.fib?FIBL[t.fib]:null)+drow("Tendance",t.trend||null)+drow("Type de trade",t.ttype||null)+drow("Structure",t.struct||null)
     +drow("Plan respecté à l'entrée",t.planEntry===undefined?null:(t.planEntry?"👍 Oui":"👎 Non"));
   if(t.imgIn)h+=`<div data-imgwrap><div class="lbl">📸 Capture de l'entrée</div><img class="dimg" data-k="${t.imgIn}" alt=""></div>`;
   if(t.status==="closed"){
@@ -663,7 +779,7 @@ function showDetail(id){
   $("dShare").onclick=()=>shareTrade(t);
   $("dText").onclick=async()=>{const txt=tradeText(t);try{await navigator.clipboard.writeText(txt);toast("Texte copié ! Colle-le où tu veux 📲")}catch(e){$("bkIn").value=txt;go("v-rules");toast("Copie le texte dans la zone ci-dessous")}};
   const del=$("dDel");del.onclick=()=>{
-    if(del.dataset.sure){[t.imgIn,t.imgOut].forEach(k=>{if(k){imgCache.delete(k);idb.del(k).catch(()=>{})}});S.trades=S.trades.filter(x=>x.id!==t.id);save();closeSheet("sh-detail");toast("Trade supprimé");render()}
+    if(del.dataset.sure){[t.imgIn,t.imgOut].forEach(k=>{if(k){imgCache.delete(k);idb.del(k).catch(()=>{})}});S.deleted=S.deleted||{};S.deleted[t.id]=Date.now();S.trades=S.trades.filter(x=>x.id!==t.id);save();closeSheet("sh-detail");toast("Trade supprimé");render()}
     else{del.dataset.sure=1;del.textContent="Touche encore pour confirmer";setTimeout(()=>{if(del.isConnected){delete del.dataset.sure;del.textContent="Supprimer ce trade"}},3000)}
   };
   openSheet("sh-detail");
@@ -677,7 +793,9 @@ function tradeRows(t){
   add("Prix d'entrée",t.entry!=null?fmtN(t.entry):null);add("Stop loss",t.sl!=null?fmtN(t.sl):null);add("Take profit",t.tp!=null?fmtN(t.tp):null);
   add("R:R prévu",ratio?"1:"+fmtN(Math.round(ratio*10)/10):null);
   add("Risque",[t.riskPct!=null?fmtN(t.riskPct)+" %":"",t.riskUsd!=null?fmtN(t.riskUsd)+" $":"",t.slPips!=null?fmtN(t.slPips)+" pips":""].filter(Boolean).join(" · ")||null);
-  add("Confirmation",[t.tf,(t.confs||[]).join(" + ")].filter(Boolean).join(" ")||null);
+  add("Marché",mkt(t.pair));add("Session",t.sess||null);add("UT analyse → entrée",[t.tfA,t.tf].filter(Boolean).join(" → ")||null);
+  add("Confirmation",(t.confs||[]).join(" + ")||null);
+  add("Fibonacci",t.fib?FIBL[t.fib]:null);add("Tendance",t.trend||null);add("Type de trade",t.ttype||null);add("Structure",t.struct||null);
   if(t.status==="closed"){
     add("Issue",t.out?OUTL[t.out].replace(/^\S+\s/,""):null);add("Prix de sortie",t.exit!=null?fmtN(t.exit):null);
     add("Plan respecté",t.plan?"Oui":"Non");add("Émotion",t.emo?t.emo.replace(/^\S+\s/,""):null);
@@ -765,7 +883,6 @@ setTimeout(getDl,0);
 /* STATS */
 let P="week";
 function weekStart(){const d=new Date();const wd=(d.getDay()+6)%7;d.setHours(0,0,0,0);d.setDate(d.getDate()-wd);return d}
-function periodTrades(){let from=0;if(P==="week")from=weekStart().getTime();if(P==="month"){const n=new Date();from=new Date(n.getFullYear(),n.getMonth(),1).getTime()}return closed().filter(t=>t.closedTs>=from)}
 function bars(id,counts,total,color){const e=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
   $(id).innerHTML=e.length?e.map(([k,v])=>`<div class="hbar"><div><span>${esc(k)}</span><b>${v}</b></div><div class="t"><i style="width:${v/total*100}%;background:${color}"></i></div></div>`).join(""):'<div class="empty">Rien à afficher.</div>'}
 function groupList(id,groups,emptyMsg){
@@ -774,31 +891,109 @@ function groupList(id,groups,emptyMsg){
     return `<div class="trade" style="cursor:default"><div class="l"><b>${esc(k)}</b><small>${a.length} trade${a.length>1?"s":""} · ${w}% gagnants${hasAny(a,"usd")?" · "+fmtUsd(sumOf(a,"usd")):""}</small></div><span class="r ${r>0?"p":r<0?"n":""}">${fmtR(r)}</span></div>`}).join(""):`<div class="empty">${emptyMsg}</div>`;
 }
 function topErr(t){const ec={};t.forEach(x=>x.errs.forEach(e=>ec[e]=(ec[e]||0)+1));return Object.entries(ec).sort((a,b)=>b[1]-a[1])[0]}
+let PM="all",DIM="ttype";
+function pTrades(){const from=P==="all"?0:perFrom(P);return closed().filter(t=>t.closedTs>=from&&(PM==="all"||mkt(t.pair)===PM))}
+function periodTrades(){return pTrades()}
+function metrics(t){
+  const n=t.length,w=t.filter(x=>x.r>0),l=t.filter(x=>x.r<0);
+  const useUsd=t.some(x=>typeof x.usd==="number");const v=x=>useUsd?(typeof x.usd==="number"?x.usd:0):x.r;
+  const gp=t.reduce((s,x)=>s+Math.max(0,v(x)),0),gl=t.reduce((s,x)=>s+Math.min(0,v(x)),0);
+  const sorted=[...t].sort((a,b)=>a.closedTs-b.closedTs);let eq=0,peak=0,dd=0;const pts=[0];
+  sorted.forEach(x=>{eq+=v(x);pts.push(eq);peak=Math.max(peak,eq);dd=Math.min(dd,eq-peak)});
+  const rrs=w.map(x=>x.r).filter(x=>typeof x==="number");
+  return{n,w:w.length,l:l.length,be:n-w.length-l.length,wr:n?w.length/n*100:null,gp,gl,net:gp+gl,pf:gl<0?gp/-gl:(gp>0?Infinity:null),
+    rr:rrs.length?rrs.reduce((a,b)=>a+b,0)/rrs.length:null,dd,pts,useUsd,R:sumOf(t,"r"),miss:useUsd?t.filter(x=>typeof x.usd!=="number").length:0}
+}
+const fM=(v,u)=>u?fmtUsd(v):fmtR(v);
+function countUp(root){root.querySelectorAll("[data-cu]").forEach(el=>{const to=parseFloat(el.dataset.cu),fmt=el.dataset.f,t0=performance.now(),d=900;
+  if(!isFinite(to)||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  const f=x=>fmt==="usd"?fmtUsd(x):fmt==="r"?fmtR(x):fmt==="pct"?Math.round(x)+" %":fmt==="pf"?fmtN(Math.round(x*100)/100):String(Math.round(x));
+  const step=now=>{const k=Math.min(1,(now-t0)/d),e=1-Math.pow(1-k,3);el.textContent=f(to*e);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)})}
+function curveSvg(pts,cap,u){
+  const W=340,H=170,pl=6,pr=6,pt=14,pb=18;const vals=pts.map(x=>x+(u?cap:0));
+  const mn=Math.min(...vals),mx=Math.max(...vals),rg=mx-mn||1;
+  const X=i=>pl+(W-pl-pr)*(pts.length<2?0:i/(pts.length-1)),Y=v=>pt+(H-pt-pb)*(1-(v-mn)/rg);
+  const d=vals.map((v,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1)).join(" ");
+  const L=Math.round(vals.reduce((s,v,i)=>i?s+Math.hypot(X(i)-X(i-1),Y(v)-Y(vals[i-1])):0,0))+10;
+  const base=Y(u?cap:0);const lab=v=>u?fmtN(Math.round(v))+" $":fmtR(v);
+  return `<svg class="curve draw" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="--L:${L}"><defs><linearGradient id="kofGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9b949" stop-opacity=".35"/><stop offset="1" stop-color="#e9b949" stop-opacity="0"/></linearGradient></defs>
+  <line class="zl" x1="0" x2="${W}" y1="${base}" y2="${base}"/><path class="ar" d="${d} L${X(vals.length-1).toFixed(1)} ${H-pb} L${X(0)} ${H-pb} Z"/><path class="ln" d="${d}"/>
+  <text x="${pl}" y="11">${lab(mx)}</text><text x="${pl}" y="${H-4}">${lab(mn)}</text></svg>`}
 function renderStats(){
-  const box=$("periods");box.innerHTML="";
-  [["Cette semaine","week"],["Ce mois","month"],["Tout","all"]].forEach(([l,v])=>{const b=document.createElement("button");b.className="chip"+(P===v?" on":"");b.textContent=l;b.onclick=()=>{P=v;renderStats()};box.appendChild(b)});
-  const t=periodTrades();const n=t.length;const ok=t.filter(x=>x.plan);
-  $("s-n").textContent=n;$("s-score").textContent=n?Math.round(ok.length/n*100)+"%":"–";
-  $("s-r").textContent=fmtR(sumOf(t,"r"));$("s-rd").textContent=fmtR(sumOf(ok,"r"));
-  $("s-wr").textContent=n?Math.round(t.filter(x=>x.r>0).length/n*100)+"%":"–";
-  $("s-usd").textContent=hasAny(t,"usd")?fmtUsd(sumOf(t,"usd")):"–";$("s-pips").textContent=hasAny(t,"pips")?fmtPips(sumOf(t,"pips")):"–";
-  const g={};t.forEach(x=>{const ks=[...(x.confs||[])];if(x.tf)ks.push("UT "+x.tf);if(x.tf&&(x.confs||[]).length)ks.push(x.tf+" "+x.confs.join(" + "));ks.forEach(k=>(g[k]=g[k]||[]).push(x))});
-  groupList("s-confs",g,"Renseigne l'unité de temps et le type de confirmation dans tes trades.");
+  fchipsS("periods",PERS,()=>P,v=>{P=v;renderStats()});
+  const used=MKTS.filter(m=>closed().some(t=>mkt(t.pair)===m));
+  fchipsS("pmkts",[["Tous les marchés","all"],...used.map(m=>[MKI[m]+" "+m,m])],()=>PM,v=>{PM=v;renderStats()});
+  const t=pTrades(),M=metrics(t),u=M.useUsd,cap=+S.settings.cap||0;
+  const pfTxt=M.pf===null?"–":M.pf===Infinity?"∞":fmtN(Math.round(M.pf*100)/100);
+  let h=`<div class="anim">
+  <div class="hero"><small>👑 Profit net ${PM==="all"?"":"· "+PM}</small><span class="big ${M.net>0?"r p":M.net<0?"r n":""}" data-cu="${M.net}" data-f="${u?"usd":"r"}">${fM(M.net,u)}</span>
+    <span class="sub2">${M.n} trade${M.n>1?"s":""} clôturé${M.n>1?"s":""} · ${fmtR(M.R)}${cap&&u?` · Capital : ${fmtN(Math.round(cap+M.net))} $`:""}</span></div>
+  <div class="kpis">
+    <div class="kpi y"><b data-cu="${M.wr??0}" data-f="pct">${M.wr==null?"–":Math.round(M.wr)+" %"}</b><span>Taux de réussite</span></div>
+    <div class="kpi g"><b data-cu="${M.w}">${M.w}</b><span>Gains</span></div>
+    <div class="kpi n"><b data-cu="${M.l}">${M.l}</b><span>Pertes</span></div>
+    <div class="kpi g"><b>${fM(M.gp,u)}</b><span>Profit total</span></div>
+    <div class="kpi n"><b>${fM(M.gl,u)}</b><span>Perte totale</span></div>
+    <div class="kpi y"><b>${pfTxt}</b><span>Profit factor</span></div>
+    <div class="kpi"><b>${M.rr==null?"–":"1:"+fmtN(Math.round(M.rr*10)/10)}</b><span>R:R moyen des gains</span></div>
+    <div class="kpi n"><b>${M.dd?fM(M.dd,u):"0"}</b><span>Drawdown max</span></div>
+    <div class="kpi"><b>${M.be}</b><span>Break-even</span></div>
+  </div>
+  <div class="card" style="margin-top:10px"><h2>📈 Évolution de mon capital</h2>${capBox(cap)}${M.n>=2?curveSvg(M.pts,cap,u):'<div class="empty">Il faut au moins 2 trades clôturés.</div>'}
+  <p class="hint">${u?(cap?"Courbe en $ à partir de ton capital de départ.":"Ajoute ton capital de départ dans Règles pour voir ton solde."):"Courbe en R. Note le gain/perte en $ de tes trades pour l'avoir en dollars."}${M.miss?` ⚠️ ${M.miss} trade(s) sans montant en $ comptés à 0.`:""}</p></div>
+  </div>`;
+  $("dash").innerHTML=h;countUp($("dash"));
+  // comparaison par marché (sur la période, tous marchés)
+  const tp=closed().filter(x=>x.closedTs>=(P==="all"?0:perFrom(P)));
+  const rows=MKTS.map(m=>{const a=tp.filter(x=>mkt(x.pair)===m);return[m,a,metrics(a)]}).filter(x=>x[1].length);
+  const uu=tp.some(x=>typeof x.usd==="number");const val=m=>uu?m.net:m.R;
+  const maxAbs=Math.max(1e-9,...rows.map(([,,m])=>Math.abs(val(m))));
+  const best=rows.length?rows.reduce((a,b)=>val(b[2])>val(a[2])?b:a):null;
+  $("s-cmp").innerHTML=rows.length?rows.map(([m,a,k])=>`<div class="mk ${best&&best[0]===m&&val(k)>0?"best":""}"><div class="hd"><b>${MKI[m]} ${m}</b><span class="nt r ${val(k)>0?"p":val(k)<0?"n":""}">${fM(val(k),uu)}</span></div>
+    <div class="cmp"><div class="tr"><i style="${val(k)>=0?"left:50%":"right:50%"};width:0;background:${val(k)>=0?"var(--green)":"var(--red)"}" data-w="${Math.abs(val(k))/maxAbs*50}"></i></div></div>
+    <div class="row"><div><b>${k.n}</b>trades</div><div><b>${Math.round(k.wr)} %</b>réussite</div><div><b class="r p">${fM(uu?k.gp:sumOf(a.filter(x=>x.r>0),"r"),uu)}</b>gagné</div><div><b class="r n">${fM(uu?k.gl:sumOf(a.filter(x=>x.r<0),"r"),uu)}</b>perdu</div></div></div>`).join(""):'<div class="empty">Aucun trade clôturé sur cette période.</div>';
+  requestAnimationFrame(()=>setTimeout(()=>$("s-cmp").querySelectorAll("[data-w]").forEach(i=>i.style.width=i.dataset.w+"%"),60));
+  // classement
+  if(rows.length){
+    const by=(f,dir=1)=>[...rows].sort((a,b)=>dir*(f(b[2])-f(a[2])))[0];
+    const top=by(val),worst=by(val,-1),wr=[...rows].filter(r=>r[2].n>=3).sort((a,b)=>b[2].wr-a[2].wr)[0]||by(m=>m.wr);
+    const lossMk=[...rows].sort((a,b)=>(uu?a[2].gl:sumOf(a[1].filter(x=>x.r<0),"r"))-(uu?b[2].gl:sumOf(b[1].filter(x=>x.r<0),"r")))[0];
+    $("s-rank").innerHTML=`<div class="rank"><span class="ic">🥇</span><div><b>Marché le plus rentable : ${top[0]}</b><small>${fM(val(top[2]),uu)} sur ${top[2].n} trades</small></div></div>
+    <div class="rank"><span class="ic">🎯</span><div><b>Meilleur taux de réussite : ${wr[0]}</b><small>${Math.round(wr[2].wr)} % sur ${wr[2].n} trades${wr[2].n<3?" (peu de trades)":""}</small></div></div>
+    <div class="rank"><span class="ic">🩸</span><div><b>Où tu perds le plus : ${lossMk[0]}</b><small>${fM(uu?lossMk[2].gl:sumOf(lossMk[1].filter(x=>x.r<0),"r"),uu)} de pertes cumulées</small></div></div>
+    ${rows.length>1&&val(worst[2])<0?`<div class="rank"><span class="ic">⚠️</span><div><b>Marché à surveiller : ${worst[0]}</b><small>Résultat net ${fM(val(worst[2]),uu)}</small></div></div>`:""}`;
+  }else $("s-rank").innerHTML='<div class="empty">Le classement apparaîtra avec tes premiers trades clôturés.</div>';
+  // habitudes
+  const DIMS=[["Type d'entrée","ttype",x=>x.ttype],["Session","sess",x=>x.sess],["UT d'entrée","tf",x=>x.tf],["UT d'analyse","tfA",x=>x.tfA],["Setups","confs",x=>x.confs||[]],["Tendance","trend",x=>x.trend],["Structure","struct",x=>x.struct],["Fibonacci","fib",x=>x.fib?FIBL[x.fib]:""]];
+  fchipsS("s-dim",DIMS.map(d=>[d[0],d[1]]),()=>DIM,v=>{DIM=v;renderStats()});
+  const dm=DIMS.find(d=>d[1]===DIM);const g={};t.forEach(x=>{let k=dm[2](x);(Array.isArray(k)?k:[k]).filter(Boolean).forEach(k=>(g[k]=g[k]||[]).push(x))});
+  groupList("s-habit",g,"Renseigne ce champ dans tes trades pour voir l'analyse.");
   const gp={};t.forEach(x=>(gp[x.pair]=gp[x.pair]||[]).push(x));groupList("s-pairs",gp,"Aucun trade clôturé.");
-  const ec={};t.forEach(x=>x.errs.forEach(e=>ec[e]=(ec[e]||0)+1));bars("s-errs",ec,Math.max(n,1),"var(--red)");
-  const mc={};t.forEach(x=>{if(x.emo)mc[x.emo]=(mc[x.emo]||0)+1});bars("s-emos",mc,Math.max(n,1),"var(--blue)");
+  const ec={};t.forEach(x=>x.errs.forEach(e=>{(ec[e]=ec[e]||[]).push(x)}));
+  const ee=Object.entries(ec).map(([k,a])=>[k,a,metrics(a)]).sort((a,b)=>(u?a[2].net:a[2].R)-(u?b[2].net:b[2].R));
+  $("s-errs").innerHTML=ee.length?ee.map(([k,a,m])=>`<div class="trade" style="cursor:default"><div class="l"><b>${esc(k)}</b><small>${a.length} fois</small></div><span class="r ${(u?m.net:m.R)<0?"n":"p"}">${fM(u?m.net:m.R,u)}</span></div>`).join(""):'<div class="empty">Aucune erreur notée 💪</div>';
+  const mc={};t.forEach(x=>{if(x.emo)mc[x.emo]=(mc[x.emo]||0)+1});bars("s-emos",mc,Math.max(M.n,1),"var(--blue)");
   let ins="";
-  if(n>=3){const bad=t.filter(x=>!x.plan);const top=topErr(t);
-    ins=`<div class="banner gold" style="text-align:left;font-weight:500">💡 Plan respecté : <b>${fmtR(sumOf(ok,"r"))}</b> · Plan non respecté : <b>${fmtR(sumOf(bad,"r"))}</b>${top?`<br>Ton erreur n°1 : <b>${esc(top[0])}</b>. C'est elle à corriger en priorité.`:""}</div>`}
+  if(M.n>=3){const ok=t.filter(x=>x.plan),bad=t.filter(x=>!x.plan);const top=topErr(t);
+    ins=`<div class="banner gold" style="text-align:left;font-weight:500">💡 Plan respecté : <b>${fmtR(sumOf(ok,"r"))}</b> · Plan non respecté : <b>${fmtR(sumOf(bad,"r"))}</b> · Discipline : <b>${Math.round(ok.length/M.n*100)} %</b>${top?`<br>Ton erreur n°1 : <b>${esc(top[0])}</b>. C'est elle à corriger en priorité.`:""}</div>`}
   $("s-insight").innerHTML=ins;
 }
+let capEdit=false;
+function capBox(cap){
+  if(cap&&!capEdit)return `<div class="sumline" style="margin:2px 0 6px"><span>Capital de départ : <b>${fmtN(cap)} $</b></span><button class="linkbtn" style="margin:0" onclick="capEdit=true;renderStats()">Modifier</button></div>`;
+  return `<div class="mk" style="margin:6px 0 10px"><b>💰 Mon capital de départ</b><p class="hint" style="margin:4px 0 8px">Facultatif. Indique-le pour voir ton solde évoluer en $.</p>
+  <div class="chips">${[100,500,1000,5000].map(v=>`<button class="chip" onclick="setCap(${v})">${fmtN(v)} $</button>`).join("")}</div>
+  <div class="g2" style="grid-template-columns:1fr auto;margin-top:8px"><input id="capIn" inputmode="decimal" placeholder="Autre montant, ex. 250" value="${cap||""}"><button class="chip" onclick="setCap(num('capIn'))">OK</button></div>
+  <div style="display:flex;gap:14px">${cap?`<button class="linkbtn" onclick="setCap(0)">Retirer mon capital</button>`:""}${capEdit?`<button class="linkbtn" onclick="capEdit=false;renderStats()">Annuler</button>`:""}</div></div>`}
+function setCap(v){if(v==null||v<0)return toast("Montant invalide");S.settings.cap=v;touchSet();capEdit=false;save();renderStats();renderSettings();toast(v?"Capital enregistré : "+fmtN(v)+" $ ✅":"Capital retiré")}
+function fchipsS(id,items,get,set){const box=$(id);box.innerHTML="";items.forEach(([l,v])=>{const b=document.createElement("button");b.className="chip"+(get()===v?" on":"");b.textContent=l;b.onclick=()=>set(v);box.appendChild(b)})}
 async function copyBilan(t,lbl){
   const n=t.length;const ok=t.filter(x=>x.plan).length;const top=topErr(t);const shots=t.filter(x=>x.imgIn||x.imgOut).length;
   const who=S.settings.name?` — ${S.settings.name}`:"";
   const txt=`👑 Bilan ${lbl}${who}\n📊 Trades : ${n}\n✅ Plan respecté : ${n?Math.round(ok/n*100):0}% (${ok}/${n})\n💰 Résultat : ${fmtR(sumOf(t,"r"))}${hasAny(t,"usd")?" · "+fmtUsd(sumOf(t,"usd")):""}${hasAny(t,"pips")?" · "+fmtPips(sumOf(t,"pips")):""}\n📸 Trades avec capture : ${shots}/${n}\n🔥 Série de jours disciplinés : ${streak()}\n⚠️ Erreur n°1 : ${top?top[0]:"aucune"}\n🎯 Objectif semaine prochaine : `;
   try{await navigator.clipboard.writeText(txt);toast("Bilan copié ! Colle-le dans le groupe 📲")}catch(e){$("bkIn").value=txt;go("v-rules");toast("Copie le texte dans la zone ci-dessous")}
 }
-$("share").onclick=()=>copyBilan(periodTrades(),{week:"de la semaine",month:"du mois",all:"global"}[P]);
+$("share").onclick=()=>copyBilan(periodTrades(),({day:"du jour",week:"de la semaine",month:"du mois",year:"de l'année",all:"global"})[P]);
 $("share2").onclick=()=>copyBilan(closed().filter(t=>t.closedTs>=weekStart().getTime()),"de la semaine");
 
 /* RAPPORT */
@@ -827,18 +1022,109 @@ function renderReport(){
 }
 
 /* RÉGLAGES */
-$("setName").onchange=e=>{S.settings.name=e.target.value.trim().slice(0,30);save();toast("Profil enregistré")};
-function renderSettings(){$("setName").value=S.settings.name||"";$("setMax").value=S.settings.max;$("setLoss").value=S.settings.loss;$("setPause").value=S.settings.pause;$("setTp").value=S.settings.tpMax;$("setRisk").value=S.settings.risk}
-[["setMax","max",1],["setLoss","loss",1],["setRisk","risk",0.1],["setPause","pause",0],["setTp","tpMax",0]].forEach(([id,k,min])=>{$(id).onchange=e=>{const v=parseFloat(e.target.value);if(v>=min){S.settings[k]=v;save();toast("Limite enregistrée")}else renderSettings()}});
+$("setName").onchange=e=>{S.settings.name=e.target.value.trim().slice(0,30);touchSet();save();toast("Profil enregistré")};
+function renderSettings(){$("setName").value=S.settings.name||"";$("setMax").value=S.settings.max;$("setLoss").value=S.settings.loss;$("setPause").value=S.settings.pause;$("setTp").value=S.settings.tpMax;$("setRisk").value=S.settings.risk;$("setCap").value=S.settings.cap||""}
+[["setMax","max",1],["setLoss","loss",1],["setRisk","risk",0.1],["setPause","pause",0],["setTp","tpMax",0],["setCap","cap",0]].forEach(([id,k,min])=>{$(id).onchange=e=>{const v=parseFloat(e.target.value);if(v>=min){S.settings[k]=v;touchSet();save();toast("Limite enregistrée")}else renderSettings()}});
 $("bkCopy").onclick=async()=>{const code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));try{await navigator.clipboard.writeText(code);toast("Sauvegarde copiée ✅")}catch(e){$("bkIn").value=code;toast("Copie le code dans la zone ci-dessous")}};
-$("bkLoad").onclick=()=>{try{const d=JSON.parse(decodeURIComponent(escape(atob($("bkIn").value.trim()))));if(!Array.isArray(d.trades))throw 0;S=Object.assign(S,d);save();$("bkIn").value="";toast("Données restaurées ✅");render()}catch(e){toast("Code de sauvegarde invalide")}};
+$("exportJ").onclick=async()=>{
+  const b=$("exportJ");b.disabled=true;b.textContent="Préparation…";
+  try{
+    const trades=[];
+    for(const t of S.trades){const x=Object.assign({},t);x.dateEntree=new Date(t.ts).toISOString();if(t.closedTs)x.dateSortie=new Date(t.closedTs).toISOString();
+      x.captureEntree=await getImg(t.imgIn);x.captureSortie=await getImg(t.imgOut);trades.push(x)}
+    const data={app:"KING OF FOREX Journal",version:2,exporteLe:new Date().toISOString(),nom:S.settings.name||"",reglages:S.settings,trades};
+    const d=new Date(),z=n=>String(n).padStart(2,"0");
+    const name=`journal-kof-${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}.json`;
+    const file=new File([JSON.stringify(data)],name,{type:"application/json"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name})}catch(e){if(e&&e.name!=="AbortError")throw e}}
+    else{const u=URL.createObjectURL(file);const a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+    toast(`Journal exporté ✅ (${trades.length} trades)`);
+  }catch(e){toast("Export impossible, réessaie")}
+  b.disabled=false;b.textContent="📦 Exporter mon journal";
+};
+$("bkLoad").onclick=()=>{try{const d=JSON.parse(decodeURIComponent(escape(atob($("bkIn").value.trim()))));if(!Array.isArray(d.trades))throw 0;S=Object.assign(S,d);S.trades.forEach(t=>t.up=Date.now());touchSet();save();$("bkIn").value="";toast("Données restaurées ✅");render()}catch(e){toast("Code de sauvegarde invalide")}};
+
+/* COMPTE ET SYNCHRONISATION */
+const API=window.KOF_API||"https://kingofforex.trading/api/journal";
+let ACC=null;try{ACC=JSON.parse(localStorage.getItem("kof_acc")||"null")}catch(e){}
+let SY={busy:false,again:false,last:0,err:"",t:null};
+async function api(body){
+  const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json",...(ACC?{Authorization:"Bearer "+ACC.tok}:{})},body:JSON.stringify(body)});
+  let d={};try{d=await r.json()}catch(e){}
+  if(r.status===401&&ACC&&body.a!=="connexion"&&body.a!=="inscription"&&body.a!=="mdp"){ACC=null;localStorage.removeItem("kof_acc");SY.err="Session expirée, reconnecte-toi.";renderAcc();renderCloud()}
+  if(!r.ok||!d.ok)throw new Error(d.message||"Connexion impossible");return d}
+function syncSoon(){if(!ACC)return;clearTimeout(SY.t);SY.t=setTimeout(syncNow,1200)}
+async function syncNow(){
+  if(!ACC)return;if(SY.busy){SY.again=true;return}SY.busy=true;renderCloud();
+  try{
+    const d=await api({a:"sync",trades:S.trades,deleted:S.deleted||{},settings:S.settings,setUp:S.setUp||0,
+      extra:{ck:S.ck,myPairs:S.myPairs,recent:S.recent},extraUp:S.extraUp||Date.now()});
+    S.trades=d.trades.sort((a,b)=>a.ts-b.ts);S.deleted=d.deleted||{};
+    if(d.settings&&(d.setUp||0)>=(S.setUp||0)){S.settings=Object.assign({},S.settings,d.settings);S.setUp=d.setUp}
+    if(d.extra){S.myPairs=d.extra.myPairs||S.myPairs;S.recent=d.extra.recent||S.recent;if(d.extra.ck)S.ck=d.extra.ck}
+    save(true);SY.last=Date.now();SY.err="";
+    if(!document.querySelector(".sheet.on")&&!editingId)render();
+    upImgs();
+  }catch(e){SY.err=navigator.onLine===false?"Hors connexion : synchro dès le retour du réseau.":e.message}
+  SY.busy=false;renderCloud();renderAcc();if(SY.again){SY.again=false;syncSoon()}
+}
+async function upImgs(){
+  S.upImgs=S.upImgs||{};
+  for(const t of S.trades)for(const k of [t.imgIn,t.imgOut]){
+    if(!k||S.upImgs[k]||!ACC)continue;
+    let v=null;try{v=await idb.get(k)}catch(e){}
+    if(!v)continue;
+    try{await api({a:"img-put",k,v});S.upImgs[k]=1;save(true)}catch(e){return}
+  }
+}
+function renderCloud(){const b=$("cloudBtn");if(!b)return;b.textContent=!ACC?"☁️ Connexion":SY.busy?"🔄":SY.err?"⚠️":"✅ ☁️";}
+$("cloudBtn").onclick=()=>{go("v-rules");setTimeout(()=>$("accCard").scrollIntoView({behavior:"smooth"}),60)};
+function since(ts){if(!ts)return "jamais";const m=Math.round((Date.now()-ts)/60000);return m<1?"à l'instant":m<60?`il y a ${m} min`:`il y a ${Math.round(m/60)} h`}
+let accMode="login";
+function renderAcc(){
+  const c=$("accCard");if(!c)return;
+  if(ACC){c.innerHTML=`<h2>☁️ Mon compte</h2><p class="sub">Connecté : <b style="color:var(--gold)">${esc(ACC.id)}</b>. Tes trades, captures et réglages sont synchronisés entre ton téléphone et ton ordinateur.</p>
+    <div class="sumline"><span>Dernière synchro : <b>${since(SY.last)}</b></span>${SY.err?`<span style="color:var(--red)">${esc(SY.err)}</span>`:""}</div>
+    <button class="btn main" id="accSync">🔄 Synchroniser maintenant</button>
+    <details style="margin-top:12px"><summary class="hint" style="cursor:pointer">Changer mon mot de passe</summary>
+      <input type="password" id="mdpOld" placeholder="Ancien mot de passe" style="margin-top:8px" autocomplete="current-password"><input type="password" id="mdpNew" placeholder="Nouveau mot de passe (6 caractères min.)" style="margin-top:8px" autocomplete="new-password">
+      <button class="btn ghost" id="mdpGo">Changer le mot de passe</button></details>
+    <button class="btn ghost" id="accOut">Se déconnecter de cet appareil</button>`;
+    $("accSync").onclick=syncNow;
+    $("accOut").onclick=()=>{ACC=null;localStorage.removeItem("kof_acc");SY.last=0;renderAcc();renderCloud();toast("Déconnecté. Tes trades restent sur cet appareil.")};
+    $("mdpGo").onclick=async()=>{try{const d=await api({a:"mdp",ancien:$("mdpOld").value,nouveau:$("mdpNew").value});ACC.tok=d.jeton;localStorage.setItem("kof_acc",JSON.stringify(ACC));toast("Mot de passe changé ✅");renderAcc()}catch(e){toast(e.message)}};
+    return}
+  const L=accMode==="login";const keepId=$("accId")?$("accId").value:"";
+  c.innerHTML=`<h2>☁️ ${L?"Me connecter":"Créer mon compte"}</h2>
+    <p class="sub">${L?"Connecte-toi pour retrouver ton journal sur ton téléphone et ton ordinateur.":"Choisis un identifiant et un mot de passe. Tes trades actuels seront envoyés sur ton compte."}</p>
+    <input id="accId" placeholder="Identifiant (ex. alim.kof)" autocapitalize="none" autocomplete="username" spellcheck="false">
+    <input id="accPw" type="password" placeholder="Mot de passe (6 caractères min.)" style="margin-top:8px" autocomplete="${L?"current-password":"new-password"}">
+    ${L?"":`<input id="accPw2" type="password" placeholder="Confirme le mot de passe" style="margin-top:8px" autocomplete="new-password">`}
+    ${SY.err?`<p class="hint" style="color:var(--red)">${esc(SY.err)}</p>`:""}
+    <button class="btn main" id="accGo">${L?"Se connecter":"Créer mon compte"}</button>
+    <button class="linkbtn" id="accSw">${L?"Pas encore de compte ? Créer un compte":"J'ai déjà un compte : me connecter"}</button>
+    <p class="hint">Sans compte, ton journal reste uniquement sur cet appareil.</p>`;
+  $("accId").value=keepId;
+  $("accSw").onclick=()=>{accMode=L?"signup":"login";SY.err="";renderAcc()};
+  $("accGo").onclick=async()=>{
+    const id=$("accId").value.trim().toLowerCase(),pw=$("accPw").value;
+    if(!L&&pw!==$("accPw2").value)return toast("Les deux mots de passe ne sont pas identiques");
+    const b=$("accGo");b.disabled=true;b.textContent="Patiente…";
+    try{const d=await api({a:L?"connexion":"inscription",id,mdp:pw});ACC={id:d.id,tok:d.jeton};localStorage.setItem("kof_acc",JSON.stringify(ACC));
+      S.trades.forEach(t=>{if(!t.up)t.up=t.closedTs||t.ts});if(!S.setUp)S.setUp=1;SY.err="";toast(L?"Connecté ✅ Synchronisation…":"Compte créé ✅ Envoi de ton journal…");renderAcc();await syncNow()}
+    catch(e){SY.err=e.message;renderAcc()}
+  };
+}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")syncSoon()});
+window.addEventListener("online",syncSoon);
+setInterval(()=>{if(document.visibilityState==="visible")syncNow()},120000);
 
 function render(){
   const s=streak();$("streak").textContent="🔥 "+s+(s>1?" jours":" jour");
-  renderChecks();renderOpen();renderLock();renderLists();renderStats();renderSettings();
+  renderChecks();renderOpen();renderLock();renderLists();renderStats();renderSettings();renderAcc();renderCloud();
   if($("v-report").classList.contains("on"))renderReport();
 }
-render();
+render();if(ACC)syncNow();
 if(!mem)setTimeout(()=>toast("Attention : ce navigateur ne garde pas les données"),800);
 </script>
 <script>
