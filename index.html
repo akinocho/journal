@@ -124,6 +124,10 @@ nav .dot{position:absolute;top:2px;left:55%;background:var(--blue);color:#fff;bo
 /* ===== Tableau de bord ===== */
 @keyframes kofUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes kofGlow{0%,100%{box-shadow:0 0 0 0 rgba(233,185,73,0)}50%{box-shadow:0 0 22px 0 rgba(233,185,73,.18)}}
+.xs{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:start;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:8px;margin-top:8px}
+.xs img{width:96px;height:96px;object-fit:cover;border-radius:10px;cursor:pointer;display:block}
+.xs select,.xs input{padding:8px;font-size:14px}.xs .rm{background:none;border:0;color:var(--red);font-size:13px;cursor:pointer;padding:6px 0 0;font-family:inherit;text-align:left}
+.anlist .drow{display:block}.anlist .drow b{display:block;text-align:left;font-weight:500;white-space:pre-wrap;margin-top:4px}
 .anim>*{animation:kofUp .5s cubic-bezier(.2,.7,.2,1) both}
 .anim>*:nth-child(2){animation-delay:.05s}.anim>*:nth-child(3){animation-delay:.1s}.anim>*:nth-child(4){animation-delay:.15s}.anim>*:nth-child(5){animation-delay:.2s}.anim>*:nth-child(6){animation-delay:.25s}.anim>*:nth-child(n+7){animation-delay:.3s}
 .hero{background:radial-gradient(120% 140% at 0% 0%,rgba(233,185,73,.16),transparent 60%),var(--card);border:1px solid var(--gold2);border-radius:20px;padding:18px;margin:12px 0;animation:kofGlow 4s ease-in-out infinite}
@@ -242,6 +246,19 @@ select{width:100%;background:var(--card2);border:1px solid var(--line);color:var
     <div class="step"><b>8</b>Capture de la sortie</div>
     <label class="shot" id="o-shotOut"></label>
     <p class="hint">Trade encore en cours ? Laisse vide, tu l'ajouteras plus tard.</p>
+
+    <div class="step"><b>🧠</b>Mon analyse (pour le robot)</div>
+    <p class="hint" style="margin-top:0">Décris ton raisonnement avec tes mots. Plus c'est précis, plus le robot pourra apprendre ta méthode. Tout est facultatif.</p>
+    <label class="fld" style="display:block;margin-top:10px"><span>Contexte sur l'UT d'analyse</span><textarea id="an_htf" rows="2" placeholder="Tendance, structure, ce que je vois en D1 / H4…"></textarea></label>
+    <label class="fld" style="display:block;margin-top:10px"><span>Ma zone (POI) et pourquoi</span><textarea id="an_zone" rows="2" placeholder="Quel bloc / FVG, où exactement, pourquoi cette zone…"></textarea></label>
+    <label class="fld" style="display:block;margin-top:10px"><span>Liquidité</span><textarea id="an_liq" rows="2" placeholder="Quelle liquidité a été prise ? Laquelle je vise ?"></textarea></label>
+    <label class="fld" style="display:block;margin-top:10px"><span>Mon déclencheur d'entrée</span><textarea id="an_trig" rows="2" placeholder="La confirmation exacte sur l'UT d'entrée (ex. CHoCH M5 + retour dans le bloc)"></textarea></label>
+    <label class="fld" style="display:block;margin-top:10px"><span>Placement du SL et du TP</span><textarea id="an_sltp" rows="2" placeholder="Pourquoi le SL est là, pourquoi ce TP…"></textarea></label>
+    <label class="fld" style="display:block;margin-top:10px"><span>Ce qui invaliderait mon analyse</span><textarea id="an_inval" rows="2" placeholder="Ex. clôture H1 sous la zone…"></textarea></label>
+    <label class="fld" style="display:block;margin-top:10px"><span>Gestion pendant le trade</span><textarea id="an_mgmt" rows="2" placeholder="Break-even, partiels, ce que j'ai fait et pourquoi…"></textarea></label>
+    <div class="lbl" style="margin-top:14px">Photos d'analyse supplémentaires (max 8)</div>
+    <div id="o-xs"></div>
+    <label class="btn ghost" style="position:relative;text-align:center;margin-top:8px">📷 Ajouter des photos d'analyse<input type="file" accept="image/*" multiple id="xsIn" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label>
 
     <div class="step"><b>9</b>Résultat</div>
     <div class="lbl">Comment le trade s'est terminé ?</div>
@@ -453,7 +470,7 @@ const imgCache=new Map();
 async function getImg(k){if(!k)return null;if(imgCache.has(k))return imgCache.get(k);let v=null;try{v=await idb.get(k)}catch(e){}
   if(!v&&ACC){try{const r=await api({a:"img-get",k});if(r&&r.v){v=r.v;idb.set(k,v).catch(()=>{});(S.upImgs=S.upImgs||{})[k]=1}}catch(e){}}
   if(v)imgCache.set(k,v);return v}
-async function putImg(k,v){try{await idb.set(k,v);imgCache.set(k,v);return k}catch(e){toast("Capture non enregistrée (mémoire du téléphone)");return null}}
+async function putImg(k,v){try{await idb.set(k,v);imgCache.set(k,v);if(S.upImgs)delete S.upImgs[k];return k}catch(e){toast("Capture non enregistrée (mémoire du téléphone)");return null}}
 function compress(file){return new Promise((res,rej)=>{const img=new Image();const u=URL.createObjectURL(file);
   img.onload=()=>{const k=Math.min(1,1400/Math.max(img.width,img.height));const w=Math.round(img.width*k),h=Math.round(img.height*k);
     const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);URL.revokeObjectURL(u);res(c.toDataURL("image/jpeg",0.72))};
@@ -598,7 +615,7 @@ $("pairSearch").oninput=()=>{catSel="Tout";renderPairs()};
 $("pairAdd").onclick=()=>{const v=$("pairCustom").value.trim().toUpperCase();if(!v)return;if(!S.myPairs.includes(v))S.myPairs.unshift(v);$("pairCustom").value="";pickPair(v)};
 
 /* FORMULAIRE DU TRADE */
-function blankO(){return{img:null,imgOut:null,riskPct:undefined,confs:[],errs:[]}}
+function blankO(){return{img:null,imgOut:null,riskPct:undefined,confs:[],errs:[],xs:[]}}
 let O=blankO(),editingId=null;
 const OUTS_F=[["⏳ En cours","open"],...OUTS];
 function toLocalInput(ts){const d=new Date(ts);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)}
@@ -629,6 +646,7 @@ function renderOpen(){
   chips("o-plan",[["👍 Oui",true],["👎 Non",false]],O,"plan",{cls:v=>v?"pos":"neg",big:true},renderOpen);
   shot("o-shot",O,"img","Capture de l'entrée",renderOpen);
   shot("o-shotOut",O,"imgOut","Capture de la sortie",renderOpen);
+  renderXs();
   chips("o-out",OUTS_F,O,"out",{cls:v=>v==="tp"?"pos":v==="sl"?"neg":v==="open"?"":""},()=>{applyOut();renderOpen()});
   const closing=O.out&&O.out!=="open";
   $("resBox").style.display=closing?"block":"none";
@@ -640,12 +658,24 @@ function renderOpen(){
   $("openSave").disabled=!(O.pair&&O.dir&&O.plan!==undefined&&O.out&&(O.out==="open"||O.r!==undefined));
   $("openSave").textContent=editingId?"Mettre à jour le trade":"Enregistrer le trade";
 }
+const XTF=["D1","H4","H1","M30","M15","M5","M1","Autre"];
+function renderXs(){const box=$("o-xs");O.xs=O.xs||[];
+  box.innerHTML=O.xs.map((x,i)=>`<div class="xs"><img src="${x.src}" data-i="${i}" alt=""><div><select data-tf="${i}">${XTF.map(v=>`<option ${x.tf===v?"selected":""}>${v}</option>`).join("")}</select>
+  <input data-cap="${i}" placeholder="Légende (ex. zone H4, CHoCH M5…)" value="${esc(x.cap||"")}" style="margin-top:6px"><button type="button" class="rm" data-rm="${i}">✕ Retirer</button></div></div>`).join("");
+  box.querySelectorAll("img[data-i]").forEach(el=>el.onclick=()=>view(O.xs[+el.dataset.i].src));
+  box.querySelectorAll("[data-tf]").forEach(el=>el.onchange=()=>{O.xs[+el.dataset.tf].tf=el.value});
+  box.querySelectorAll("[data-cap]").forEach(el=>el.oninput=()=>{O.xs[+el.dataset.cap].cap=el.value.slice(0,140)});
+  box.querySelectorAll("[data-rm]").forEach(el=>el.onclick=()=>{O.xs.splice(+el.dataset.rm,1);renderXs()});
+}
+$("xsIn").onchange=async e=>{const fs=[...e.target.files];e.target.value="";O.xs=O.xs||[];
+  for(const f of fs){if(O.xs.length>=8){toast("Maximum 8 photos d'analyse");break}try{O.xs.push({src:await compress(f),tf:O.tfA||"H4",cap:""})}catch(_){toast("Image illisible")}}renderXs()};
 $("oR").oninput=()=>{const v=num("oR");O.r=v==null?undefined:v;renderOpen()};
 function updateRR(){const x=rr(num("oEntry"),num("oSl"),num("oTp"));$("rrHint").textContent=x?`Ratio risque/rendement : 1:${fmtN(Math.round(x*10)/10)}${x<2?" ⚠️ moins de 1:2":" ✅"}`:""}
 ["oEntry","oSl","oTp"].forEach(k=>$(k).oninput=updateRR);
 $("oDate").oninput=()=>{O._dateTouched=1};
 $("oDate").onchange=()=>{O._dateTouched=1;if(!O._sessTouched){O.sess=undefined}renderOpen()};
-const FIELDS=["oRiskUsd","oSlPips","oEntry","oSl","oTp","oR","oUsd","oPips","oExit","oNote"];
+const AN_IDS=["an_htf", "an_zone", "an_liq", "an_trig", "an_sltp", "an_inval", "an_mgmt"];const AN_L={"an_htf":"Contexte sur l'UT d'analyse","an_zone":"Ma zone (POI) et pourquoi","an_liq":"Liquidité","an_trig":"Mon déclencheur d'entrée","an_sltp":"Placement du SL et du TP","an_inval":"Ce qui invaliderait mon analyse","an_mgmt":"Gestion pendant le trade"};
+const FIELDS=["oRiskUsd","oSlPips","oEntry","oSl","oTp","oR","oUsd","oPips","oExit","oNote",...AN_IDS];
 function resetForm(){
   O=blankO();editingId=null;FIELDS.forEach(k=>$(k).value="");$("oDate").value=toLocalInput(Date.now());
   $("formTitle").textContent="Nouveau trade";$("cancelEdit").style.display="none";
@@ -658,7 +688,9 @@ async function loadEdit(id){
      out:t.status==="open"?"open":(t.out||"manual"),r:t.status==="closed"?t.r:undefined,emo:t.emo||undefined,errs:[...(t.errs||[])],
      img:await getImg(t.imgIn),imgOut:await getImg(t.imgOut)};
   const set=(k,v)=>$(k).value=v==null?"":fmtN(Math.abs(v));
-  $("oDate").value=toLocalInput(t.ts);set("oRiskUsd",t.riskUsd);set("oSlPips",t.slPips);$("oEntry").value=t.entry??"";$("oSl").value=t.sl??"";$("oTp").value=t.tp??"";
+  $("oDate").value=toLocalInput(t.ts);set("oRiskUsd",t.riskUsd);
+  AN_IDS.forEach(k=>$(k).value=(t.an&&t.an[k.slice(3)])||"");
+  O.xs=await Promise.all((t.imgsA||[]).map(async a=>({src:await getImg(a.k),tf:a.tf,cap:a.cap}))).then(a=>a.filter(x=>x.src));set("oSlPips",t.slPips);$("oEntry").value=t.entry??"";$("oSl").value=t.sl??"";$("oTp").value=t.tp??"";
   set("oUsd",t.usd);set("oPips",t.pips);$("oExit").value=t.exit??"";$("oNote").value=t.note||"";
   $("formTitle").textContent=(t.status==="open"?"Compléter : ":"Modifier : ")+t.pair;$("cancelEdit").style.display="block";
   go("v-log");setTimeout(()=>$("formTitle").scrollIntoView({behavior:"smooth"}),50);
@@ -677,12 +709,16 @@ $("openSave").onclick=async()=>{
     entry:num("oEntry"),sl:num("oSl"),tp:num("oTp"),tf:O.tf||"",confs:O.confs||[],fib:O.fib||"",trend:O.trend||"",ttype:O.ttype||"",struct:O.struct||"",planEntry:O.plan,plan:O.plan,
     status:closing?"closed":"open",out:closing?O.out:null,r:closing?O.r:null,
     usd:closing?signed(num("oUsd")):null,pips:closing?signed(num("oPips")):null,exit:closing?num("oExit"):null,
-    emo:O.emo||"",errs:(O.errs||[]).filter(x=>x!=="Aucune"),note:$("oNote").value.trim()});
+    emo:O.emo||"",errs:(O.errs||[]).filter(x=>x!=="Aucune"),note:$("oNote").value.trim(),
+    an:Object.fromEntries(AN_IDS.map(k=>[k.slice(3),$(k).value.trim().slice(0,2000)]).filter(x=>x[1]))});
   if(closing){if(!t.closedTs)t.closedTs=Date.now()}else delete t.closedTs;
   for(const [k,f,suf] of [["img","imgIn","_in"],["imgOut","imgOut","_out"]]){
     if(O[k])t[f]=await putImg(id+suf,O[k]);
     else{if(t[f]){imgCache.delete(t[f]);idb.del(t[f]).catch(()=>{})}t[f]=null}
   }
+  const oldA=t.imgsA||[];const na=[];
+  for(let i=0;i<(O.xs||[]).length;i++){const x=O.xs[i];const k=await putImg(id+"_a"+(i+1),x.src);if(k)na.push({k,tf:x.tf||"",cap:(x.cap||"").trim()})}
+  oldA.slice(na.length).forEach(a=>{imgCache.delete(a.k);idb.del(a.k).catch(()=>{})});t.imgsA=na;
   if(!prev){S.trades.push(t);S.ck={d:today(),v:CHECKS.map(()=>false)}}
   save();
   toast(!closing?"Trade enregistré ⏳ Complète-le quand il sera fini. Éloigne-toi de l'écran 📵":O.plan?(O.r<0?"Perte, mais plan respecté. C'est un BON trade 💪":"Plan respecté. Bravo, continue comme ça 🔥"):(O.r>0?"Gain sans respecter le plan : attention, c'est de la chance ⚠️":"Plan non respecté. Note la leçon et repose-toi 🧘"));
@@ -711,6 +747,7 @@ function line(t){
     ${conf?`<div class="meta">🔎 Confirmation : ${esc(conf)}</div>`:""}
     ${t.emo||t.errs.length?`<div class="meta">${t.emo?esc(t.emo):""}${t.emo&&t.errs.length?" · ":""}${t.errs.length?"⚠️ "+esc(t.errs.join(", ")):""}</div>`:""}
     ${t.note?`<div class="meta">📝 ${esc(t.note)}</div>`:""}
+    ${t.an&&Object.keys(t.an).length||(t.imgsA||[]).length?`<div class="meta">🧠 Analyse décrite${(t.imgsA||[]).length?" · "+t.imgsA.length+" photo"+(t.imgsA.length>1?"s":""):""}</div>`:""}
     <div class="tth">${fig(t.imgIn,"Entrée","📷 Pas de capture")}${fig(t.imgOut,"Sortie",t.status==="open"?"⏳ Trade en cours":"📷 Pas de capture")}</div>
     ${t.status==="open"?`<button class="btn green" style="margin:10px 0 0;padding:12px;font-size:15px" data-edit="${t.id}">✅ Compléter ce trade (sortie + résultat)</button>`:""}
   </div>`;
@@ -764,6 +801,9 @@ function showDetail(id){
     +drow("Fibonacci",t.fib?FIBL[t.fib]:null)+drow("Tendance",t.trend||null)+drow("Type de trade",t.ttype||null)+drow("Structure",t.struct||null)
     +drow("Plan respecté à l'entrée",t.planEntry===undefined?null:(t.planEntry?"👍 Oui":"👎 Non"));
   if(t.imgIn)h+=`<div data-imgwrap><div class="lbl">📸 Capture de l'entrée</div><img class="dimg" data-k="${t.imgIn}" alt=""></div>`;
+  const an=t.an||{};if(Object.keys(an).length||(t.imgsA||[]).length){
+    h+=`<h3>🧠 Mon analyse</h3><div class="anlist">`+AN_IDS.map(k=>an[k.slice(3)]?drow(AN_L[k],esc(an[k.slice(3)])):"").join("")+`</div>`;
+    (t.imgsA||[]).forEach(a=>{h+=`<div data-imgwrap><div class="lbl">📷 ${esc(a.tf)}${a.cap?" · "+esc(a.cap):""}</div><img class="dimg" data-k="${a.k}" alt=""></div>`})}
   if(t.status==="closed"){
     const dur=t.closedTs-t.ts;const hrs=Math.floor(dur/3600000),mins=Math.round(dur%3600000/60000);
     h+=`<h3>Sortie</h3>`+drow("Issue",t.out?OUTL[t.out]:null)+drow("Ratio réalisé",fmtR(t.r))+drow("Date",fDate(t.closedTs))+drow("Durée",dur>60000?(hrs?hrs+" h ":"")+mins+" min":null)+drow("Prix de sortie",t.exit!=null?fmtN(t.exit):null)
@@ -779,7 +819,7 @@ function showDetail(id){
   $("dShare").onclick=()=>shareTrade(t);
   $("dText").onclick=async()=>{const txt=tradeText(t);try{await navigator.clipboard.writeText(txt);toast("Texte copié ! Colle-le où tu veux 📲")}catch(e){$("bkIn").value=txt;go("v-rules");toast("Copie le texte dans la zone ci-dessous")}};
   const del=$("dDel");del.onclick=()=>{
-    if(del.dataset.sure){[t.imgIn,t.imgOut].forEach(k=>{if(k){imgCache.delete(k);idb.del(k).catch(()=>{})}});S.deleted=S.deleted||{};S.deleted[t.id]=Date.now();S.trades=S.trades.filter(x=>x.id!==t.id);save();closeSheet("sh-detail");toast("Trade supprimé");render()}
+    if(del.dataset.sure){[t.imgIn,t.imgOut,...(t.imgsA||[]).map(a=>a.k)].forEach(k=>{if(k){imgCache.delete(k);idb.del(k).catch(()=>{})}});S.deleted=S.deleted||{};S.deleted[t.id]=Date.now();S.trades=S.trades.filter(x=>x.id!==t.id);save();closeSheet("sh-detail");toast("Trade supprimé");render()}
     else{del.dataset.sure=1;del.textContent="Touche encore pour confirmer";setTimeout(()=>{if(del.isConnected){delete del.dataset.sure;del.textContent="Supprimer ce trade"}},3000)}
   };
   openSheet("sh-detail");
@@ -1031,7 +1071,7 @@ $("exportJ").onclick=async()=>{
   try{
     const trades=[];
     for(const t of S.trades){const x=Object.assign({},t);x.dateEntree=new Date(t.ts).toISOString();if(t.closedTs)x.dateSortie=new Date(t.closedTs).toISOString();
-      x.captureEntree=await getImg(t.imgIn);x.captureSortie=await getImg(t.imgOut);trades.push(x)}
+      x.captureEntree=await getImg(t.imgIn);x.captureSortie=await getImg(t.imgOut);x.analyse=Object.fromEntries(Object.entries(t.an||{}).map(([k,v])=>[AN_L["an_"+k]||k,v]));x.photosAnalyse=[];for(const a of t.imgsA||[])x.photosAnalyse.push({ut:a.tf,legende:a.cap,image:await getImg(a.k)});trades.push(x)}
     const data={app:"KING OF FOREX Journal",version:2,exporteLe:new Date().toISOString(),nom:S.settings.name||"",reglages:S.settings,trades};
     const d=new Date(),z=n=>String(n).padStart(2,"0");
     const name=`journal-kof-${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}.json`;
@@ -1070,7 +1110,7 @@ async function syncNow(){
 }
 async function upImgs(){
   S.upImgs=S.upImgs||{};
-  for(const t of S.trades)for(const k of [t.imgIn,t.imgOut]){
+  for(const t of S.trades)for(const k of [t.imgIn,t.imgOut,...(t.imgsA||[]).map(a=>a.k)]){
     if(!k||S.upImgs[k]||!ACC)continue;
     let v=null;try{v=await idb.get(k)}catch(e){}
     if(!v)continue;
