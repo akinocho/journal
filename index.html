@@ -393,7 +393,8 @@ select{width:100%;background:var(--card2);border:1px solid var(--line);color:var
   <div class="sheet-h"><h2>📤 Bilan de la semaine</h2><button class="closeX" data-close>✕</button></div>
   <div class="filters" id="wkPer"></div>
   <p class="sub" id="wkInfo"></p>
-  <button class="btn main" id="wkShare" disabled>📤 Partager</button>
+  <button class="btn main" id="wkPdf" disabled>📄 Partager en PDF (1 seul fichier)</button>
+  <button class="btn ghost" id="wkShare" disabled>🖼️ Partager en images</button>
   <div id="wkPrev"></div>
 </div></div>
 
@@ -1056,7 +1057,7 @@ $("share2").onclick=()=>copyBilan(closed().filter(t=>t.closedTs>=weekStart().get
 const pctOf=t=>typeof t.r==="number"?t.r*(t.riskPct!=null?t.riskPct:(+S.settings.risk||1)):0;
 const fmtPct=v=>(v>0?"+":v<0?"−":"")+fmtN(Math.abs(Math.round(v*100)/100))+" %";
 const colOf=v=>v>0?"#2fbf71":v<0?"#ef5350":"#eef0f5";
-let WK={off:0,blobs:[],urls:[]};
+let WK={off:0,blobs:[],urls:[],cvs:[],pdf:null};
 function weekRange(off){const a=weekStart();a.setDate(a.getDate()-7*off);const b=new Date(a);b.setDate(b.getDate()+7);return[a,b]}
 function weekTrades(off){const[a,b]=weekRange(off);return closed().filter(t=>t.closedTs>=a.getTime()&&t.closedTs<b.getTime()).sort((x,y)=>x.closedTs-y.closedTs)}
 function weekLbl(off){const[a,b]=weekRange(off);const e=new Date(b-864e5);const f=d=>d.toLocaleDateString("fr-FR",{day:"numeric",month:"short"});return`Du ${f(a)} au ${f(e)} ${e.getFullYear()}`}
@@ -1106,7 +1107,7 @@ async function buildWeekSummary(t,off){
   y+=40;x.textAlign="center";
   if(t.length){x.fillStyle="#e9b949";x.font="bold 28px sans-serif";x.fillText("👉 Le détail de chaque trade est dans les images suivantes",W/2,y);y+=50}
   x.fillStyle="#9aa1b2";x.font="26px sans-serif";x.fillText("Journal de trading · King of Forex",W/2,y+20);x.textAlign="left";
-  return await new Promise(r=>cropCanvas(c,y+70).toBlob(r,"image/png"));
+  return cropCanvas(c,y+70);
 }
 async function buildWeekTrade(t,i,n){
   const W=1080,P=60,CW=W-2*P;
@@ -1141,31 +1142,66 @@ async function buildWeekTrade(t,i,n){
     x.fillStyle="#e9b949";x.font="bold 28px sans-serif";x.fillText(lbl,P,y);y+=24;const ix=P+(CW-w)/2;
     x.save();roundRect(x,ix,y,w,h,20);x.clip();x.drawImage(im,ix,y,w,h);x.restore();y+=h+56}
   x.fillStyle="#9aa1b2";x.font="26px sans-serif";x.textAlign="center";x.fillText("Journal de trading · King of Forex",W/2,y+30);x.textAlign="left";
-  return await new Promise(r=>cropCanvas(c,y+80).toBlob(r,"image/png"));
+  return cropCanvas(c,y+80);
 }
 function wkText(t,off){const K=wkStats(t);const who=S.settings.name?` — ${S.settings.name}`:"";
   return `👑 Bilan de la semaine${who}\n${weekLbl(off)}\n📊 ${K.n} trades · ${K.wr} % de réussite\n💰 Résultat : ${fmtPct(K.pct)} (${fmtR(K.R)})\n🎯 TP : ${K.tp} · 💰 TP partiel : ${K.part} · 🛑 SL : ${K.sl}\n✅ Plan respecté : ${K.plan} %`}
 function openWeek(){openSheet("sh-week");buildWeek()}
 async function buildWeek(){
   fchipsS("wkPer",[["Cette semaine",0],["Semaine dernière",1]],()=>WK.off,v=>{WK.off=v;buildWeek()});
-  WK.urls.forEach(u=>URL.revokeObjectURL(u));WK.blobs=[];WK.urls=[];
-  const off=WK.off,t=weekTrades(off);const sb=$("wkShare");sb.disabled=true;sb.textContent="⏳ Préparation des images…";
+  WK.urls.forEach(u=>URL.revokeObjectURL(u));WK.blobs=[];WK.urls=[];WK.cvs=[];WK.pdf=null;
+  const off=WK.off,t=weekTrades(off);const sb=$("wkShare"),pb=$("wkPdf");sb.disabled=pb.disabled=true;pb.textContent="⏳ Préparation du bilan…";sb.textContent="🖼️ Partager en images";
   $("wkInfo").innerHTML=`${weekLbl(off)} · <b>${t.length} trade${t.length>1?"s":""} clôturé${t.length>1?"s":""}</b>. Les montants en $ et tes émotions/erreurs ne sont pas montrés.`;
   $("wkPrev").innerHTML="";
-  try{WK.blobs.push(await buildWeekSummary(t,off));for(let i=0;i<t.length;i++)WK.blobs.push(await buildWeekTrade(t[i],i+1,t.length))}
-  catch(e){toast("Impossible de créer les images");sb.textContent="📤 Partager";return}
+  let cvs=[];
+  try{cvs.push(await buildWeekSummary(t,off));for(let i=0;i<t.length;i++)cvs.push(await buildWeekTrade(t[i],i+1,t.length));
+    if(off!==WK.off)return;
+    WK.blobs=await Promise.all(cvs.map(c=>new Promise(r=>c.toBlob(r,"image/png"))));
+    WK.pdf=await makePdf(cvs)}
+  catch(e){toast("Impossible de créer le bilan");pb.textContent="📄 Partager en PDF (1 seul fichier)";return}
   if(off!==WK.off)return;
   WK.urls=WK.blobs.map(b=>URL.createObjectURL(b));
   $("wkPrev").innerHTML=WK.urls.map((u,i)=>`<div class="lbl" style="margin-top:14px">${i?`Image ${i+1} · trade ${i}`:"Image 1 · résumé"}</div><img class="dimg" src="${u}" data-wi="${i}" alt=""><button class="linkbtn" data-ws="${i}">⬇️ Enregistrer cette image</button>`).join("");
   $("wkPrev").querySelectorAll("[data-wi]").forEach(el=>el.onclick=()=>view(WK.urls[+el.dataset.wi]));
   $("wkPrev").querySelectorAll("[data-ws]").forEach(el=>el.onclick=()=>saveBlob(WK.blobs[+el.dataset.ws],wkName(+el.dataset.ws)));
-  sb.disabled=false;sb.textContent=`📤 Partager (${WK.blobs.length} image${WK.blobs.length>1?"s":""})`;
+  sb.disabled=pb.disabled=false;sb.textContent=`🖼️ Partager en images (${WK.blobs.length})`;
+  pb.textContent=`📄 Partager en PDF (1 fichier · ${WK.blobs.length} page${WK.blobs.length>1?"s":""})`;
 }
 function wkName(i){const[a]=weekRange(WK.off);return`bilan-semaine-${a.toISOString().slice(0,10)}-${i+1}.png`}
 async function saveBlob(blob,name){
   const dl=await getDl();if(dl){try{await dl.save({filename:name,data:blob});toast("Image enregistrée ✅");return}catch(e){if(e&&(e.code==="declined"||e.code==="rate_limited"))return}}
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();toast("Si rien ne se passe, appuie longuement sur l'image");
 }
+/* PDF sans bibliothèque : une page par image (JPEG) */
+async function makePdf(cvs){
+  const enc=new TextEncoder(),parts=[],offs=[];let pos=0;
+  const put=x=>{const b=typeof x==="string"?enc.encode(x):x;parts.push(b);pos+=b.length};
+  const n=cvs.length,objs=2+3*n;
+  put("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+  const obj=(i,body)=>{offs[i]=pos;put(`${i} 0 obj\n`);body();put("\nendobj\n")};
+  obj(1,()=>put("<< /Type /Catalog /Pages 2 0 R >>"));
+  obj(2,()=>put(`<< /Type /Pages /Count ${n} /Kids [${cvs.map((_,i)=>`${3+3*i} 0 R`).join(" ")}] >>`));
+  for(let i=0;i<n;i++){const c=cvs[i];
+    const jb=new Uint8Array(await (await new Promise(r=>c.toBlob(r,"image/jpeg",0.85))).arrayBuffer());
+    const pw=540,ph=Math.round(c.height*pw/c.width*100)/100;const p=3+3*i,im=p+1,ct=p+2;
+    obj(p,()=>put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im${i} ${im} 0 R >> >> /Contents ${ct} 0 R >>`));
+    obj(im,()=>{put(`<< /Type /XObject /Subtype /Image /Width ${c.width} /Height ${c.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jb.length} >>\nstream\n`);put(jb);put("\nendstream")});
+    const cs=`q ${pw} 0 0 ${ph} 0 0 cm /Im${i} Do Q`;
+    obj(ct,()=>put(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`));
+  }
+  const xref=pos;put(`xref\n0 ${objs+1}\n0000000000 65535 f \n`);
+  for(let i=1;i<=objs;i++)put(String(offs[i]).padStart(10,"0")+" 00000 n \n");
+  put(`trailer\n<< /Size ${objs+1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(parts,{type:"application/pdf"});
+}
+$("wkPdf").onclick=async()=>{
+  if(!WK.pdf)return;const[a]=weekRange(WK.off);const name=`Bilan-semaine-King-of-Forex-${a.toISOString().slice(0,10)}.pdf`;
+  const f=new File([WK.pdf],name,{type:"application/pdf"});const text=wkText(weekTrades(WK.off),WK.off);
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text,title:"Bilan de la semaine · King of Forex"});return}}
+  catch(e){if(e&&e.name==="AbortError")return}
+  try{await navigator.clipboard.writeText(text)}catch(e){}
+  await saveBlob(WK.pdf,name);toast("PDF enregistré et texte copié : envoie-le dans le groupe 📲");
+};
 $("wkShare").onclick=async()=>{
   const files=WK.blobs.map((b,i)=>new File([b],wkName(i),{type:"image/png"}));const text=wkText(weekTrades(WK.off),WK.off);
   try{if(navigator.canShare&&navigator.canShare({files})){await navigator.share({files,text,title:"Bilan de la semaine · King of Forex"});return}}
