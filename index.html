@@ -185,11 +185,13 @@ select{width:100%;background:var(--card2);border:1px solid var(--line);color:var
   </div></div>
   <div id="stopBanner"></div>
   <h2>Avant d'entrer en position</h2>
-  <p class="sub">Touche chaque règle respectée. Pas 8/8 = pas de trade.</p>
+  <p class="sub" id="ckSub">Touche chaque règle respectée. Pas 8/8 = pas de trade.</p>
   <div class="bar"><i id="ckBar"></i></div>
   <div id="checks"></div>
   <div id="ckResult"></div>
-  <button class="btn ghost" id="ckReset">Réinitialiser la checklist</button>
+  <div id="ckEdit"></div>
+  <button class="btn ghost" id="ckReset">Décocher toutes les règles</button>
+  <button class="btn ghost" id="ckEditBtn">Modifier ma checklist (mes propres règles)</button>
 </section>
 
 <!-- JOURNAL -->
@@ -247,8 +249,8 @@ select{width:100%;background:var(--card2);border:1px solid var(--line);color:var
     <div class="step"><b>7</b>Captures de l'entrée</div>
     <div class="lbl">Graphique AVANT (ton setup au moment d'entrer)</div>
     <label class="shot" id="o-shot"></label>
-    <div class="lbl" style="margin-top:12px">Capture de la prise de position</div>
-    <p class="hint" style="margin:-2px 0 8px">La capture de ton téléphone (MT4/MT5) avec le lot, le prix d'entrée, le SL et le TP.</p>
+    <div class="lbl" style="margin-top:12px">Graphique MT4 / MT5 (prise de position)</div>
+    <p class="hint" style="margin:-2px 0 8px">La capture de ton MT4 ou MT5 au moment où tu prends la position : le lot, le prix d'entrée, le SL et le TP.</p>
     <label class="shot" id="o-shotPos"></label>
 
     <div class="step"><b>8</b>Graphique APRÈS (sortie)</div>
@@ -592,25 +594,48 @@ function renderLock(){
 setInterval(()=>{const i=todayInfo();if($("v-check").classList.contains("on"))renderChecks();if($("v-log").classList.contains("on")&&(i.stop||i.pause))renderLock();if(!i.stop&&!i.pause&&$("formWrap").style.display==="none")render();tickModal()},30000);
 
 /* CHECKLIST */
+function myChecks(){const c=S.settings&&S.settings.checks;return Array.isArray(c)&&c.length?c:CHECKS}
+let ckEditing=false,ckDraft=[];
+function renderCkEdit(){
+  const box=$("ckEdit");$("ckEditBtn").style.display=ckEditing?"none":"block";
+  if(!ckEditing){box.innerHTML="";return}
+  box.innerHTML=`<div class="card" style="margin-top:12px"><h2>Ma checklist</h2><p class="sub">Écris les règles de TA stratégie. Elles seront à cocher avant chaque trade, sur tous tes appareils.</p>
+    ${ckDraft.map((r,i)=>`<div style="display:flex;gap:8px;align-items:flex-start;margin-top:8px"><textarea rows="2" data-ck="${i}" maxlength="140" placeholder="Ex. Prix dans ma zone H4">${esc(r)}</textarea><button type="button" class="closeX" data-ckrm="${i}" aria-label="Supprimer cette règle">✕</button></div>`).join("")}
+    ${ckDraft.length<15?`<button class="btn ghost" id="ckAdd" style="margin-top:10px">+ Ajouter une règle</button>`:""}
+    <button class="btn main" id="ckSave">Enregistrer ma checklist</button>
+    <button class="btn ghost" id="ckCancel">Annuler</button>
+    <button class="linkbtn" id="ckDefault">Remettre la checklist King of Forex</button></div>`;
+  box.querySelectorAll("[data-ck]").forEach(el=>el.oninput=()=>{ckDraft[+el.dataset.ck]=el.value});
+  box.querySelectorAll("[data-ckrm]").forEach(el=>el.onclick=()=>{ckDraft.splice(+el.dataset.ckrm,1);renderCkEdit()});
+  if($("ckAdd"))$("ckAdd").onclick=()=>{ckDraft.push("");renderCkEdit();const t=box.querySelectorAll("[data-ck]");if(t.length)t[t.length-1].focus()};
+  $("ckCancel").onclick=()=>{ckEditing=false;renderCkEdit()};
+  $("ckDefault").onclick=()=>{ckDraft=[...CHECKS];renderCkEdit()};
+  $("ckSave").onclick=()=>{const list=ckDraft.map(x=>String(x||"").trim().slice(0,140)).filter(Boolean).slice(0,15);
+    if(!list.length)return toast("Mets au moins une règle");
+    S.settings.checks=list.join("\n")===CHECKS.join("\n")?null:list;touchSet();S.ck={d:today(),v:list.map(()=>false)};save();ckEditing=false;renderCkEdit();renderChecks();toast("Ta checklist est enregistrée ✅")};
+}
+$("ckEditBtn").onclick=()=>{ckEditing=true;ckDraft=[...myChecks()];renderCkEdit();setTimeout(()=>$("ckEdit").scrollIntoView({behavior:"smooth"}),50)};
 function renderChecks(){
-  if(S.ck.d!==today())S.ck={d:today(),v:CHECKS.map(()=>false)};
+  if(S.ck.d===today()&&(!Array.isArray(S.ck.v)||S.ck.v.length!==myChecks().length))S.ck={d:today(),v:myChecks().map(()=>false)};
+  $("ckSub").textContent=`Touche chaque règle respectée. Pas ${myChecks().length}/${myChecks().length} = pas de trade.`;
+  if(S.ck.d!==today())S.ck={d:today(),v:myChecks().map(()=>false)};
   const info=todayInfo();
   $("t-count").textContent=info.count+"/"+S.settings.max;$("t-loss").textContent=info.streakLoss;$("t-r").textContent=fmtR(info.r);
   $("stopBanner").innerHTML=info.stop?`<div class="banner ${info.tpHit&&!info.lossHit?"green":"red"}">${info.tpHit&&!info.lossHit?"🏆 Journée terminée, objectif atteint !":"🛑 STOP pour aujourd'hui."}<br><span style="font-weight:500">${stopReason(info)} Ferme la plateforme : le marché sera encore là demain.<br>Reprise dans ${cdTxt(midnight()-Date.now())}</span></div>`:info.pause?`<div class="banner gold">⏸️ Pause obligatoire après ta perte.<br><span style="font-weight:500">Pas de nouveau trade avant ${cdTxt(info.pauseUntil-Date.now())}. Respire, éloigne-toi de l'écran.</span></div>`:"";
   const box=$("checks");box.innerHTML="";
-  CHECKS.forEach((c,i)=>{const el=document.createElement("div");
+  myChecks().forEach((c,i)=>{const el=document.createElement("div");
     el.className="check"+(S.ck.v[i]?" on":"")+(info.stop||info.pause?" disabled":"");
-    el.innerHTML=`<div class="box">${S.ck.v[i]?"✓":""}</div><div>${c}</div>`;
+    el.innerHTML=`<div class="box">${S.ck.v[i]?"✓":""}</div><div>${esc(c)}</div>`;
     el.onclick=()=>{S.ck.v[i]=!S.ck.v[i];save();renderChecks()};box.appendChild(el)});
-  const n=S.ck.v.filter(Boolean).length;$("ckBar").style.width=(n/CHECKS.length*100)+"%";
+  const n=S.ck.v.filter(Boolean).length;$("ckBar").style.width=(n/myChecks().length*100)+"%";
   let res="";
   if(!info.stop&&!info.pause){
-    if(n===CHECKS.length)res=`<div class="banner green">✅ Trade autorisé<br><span style="font-weight:500">Place ton SL et ton TP maintenant, puis enregistre ton entrée.</span></div><button class="btn main" onclick="go('v-log')">Enregistrer mon entrée →</button>`;
-    else if(n>0)res=`<div class="banner gold">${n}/${CHECKS.length} — Pas encore. Patience, attends que tout soit validé.</div>`;
+    if(n===myChecks().length)res=`<div class="banner green">✅ Trade autorisé<br><span style="font-weight:500">Place ton SL et ton TP maintenant, puis enregistre ton entrée.</span></div><button class="btn main" onclick="go('v-log')">Enregistrer mon entrée →</button>`;
+    else if(n>0)res=`<div class="banner gold">${n}/${myChecks().length} — Pas encore. Patience, attends que tout soit validé.</div>`;
   }
   $("ckResult").innerHTML=res;
 }
-$("ckReset").onclick=()=>{S.ck={d:today(),v:CHECKS.map(()=>false)};save();renderChecks()};
+$("ckReset").onclick=()=>{S.ck={d:today(),v:myChecks().map(()=>false)};save();renderChecks()};
 
 /* CHOIX DE LA PAIRE */
 let catSel="Tout";
@@ -667,7 +692,7 @@ function renderOpen(){
   $("structHint").textContent=O.struct==="Structure interne"?`⚠️ Structure interne : risque la moitié de ton risque habituel (ex. ${fmtN(S.settings.risk)} % → ${fmtN(S.settings.risk/2)} %). Choisis-le au point 3.`:"";
   chips("o-plan",[["👍 Oui",true],["👎 Non",false]],O,"plan",{cls:v=>v?"pos":"neg",big:true},renderOpen);
   shot("o-shot",O,"img","Graphique avant (entrée)",renderOpen);
-  shot("o-shotPos",O,"imgPos","Capture de la prise de position",renderOpen);
+  shot("o-shotPos",O,"imgPos","Graphique MT4 / MT5",renderOpen);
   shot("o-shotOut",O,"imgOut","Graphique après (sortie)",renderOpen);
   renderXs();
   const coach=!!(ACC&&COACH_IDS.includes(ACC.id));
@@ -745,7 +770,7 @@ $("openSave").onclick=async()=>{
   const oldA=t.imgsA||[];const na=[];
   for(let i=0;i<(O.xs||[]).length;i++){const x=O.xs[i];const k=await putImg(id+"_a"+(i+1),x.src);if(k)na.push({k,tf:x.tf||"",cap:(x.cap||"").trim()})}
   oldA.slice(na.length).forEach(a=>{imgCache.delete(a.k);idb.del(a.k).catch(()=>{})});t.imgsA=na;
-  if(!prev){S.trades.push(t);S.ck={d:today(),v:CHECKS.map(()=>false)}}
+  if(!prev){S.trades.push(t);S.ck={d:today(),v:myChecks().map(()=>false)}}
   save();
   toast(!closing?"Trade enregistré ⏳ Complète-le quand il sera fini. Éloigne-toi de l'écran 📵":O.plan?(O.r<0?"Perte, mais plan respecté. C'est un BON trade 💪":"Plan respecté. Bravo, continue comme ça 🔥"):(O.r>0?"Gain sans respecter le plan : attention, c'est de la chance ⚠️":"Plan non respecté. Note la leçon et repose-toi 🧘"));
   const wasLocked=forceUnlock;forceUnlock=false;
@@ -774,7 +799,7 @@ function line(t){
     ${t.emo||t.errs.length?`<div class="meta">${t.emo?esc(t.emo):""}${t.emo&&t.errs.length?" · ":""}${t.errs.length?"⚠️ "+esc(t.errs.join(", ")):""}</div>`:""}
     ${t.note?`<div class="meta">📝 ${esc(t.note)}</div>`:""}
     ${t.an&&Object.keys(t.an).length||(t.imgsA||[]).length?`<div class="meta">🧠 Analyse décrite${(t.imgsA||[]).length?" · "+t.imgsA.length+" photo"+(t.imgsA.length>1?"s":""):""}</div>`:""}
-    <div class="tth">${fig(t.imgIn,"Avant","Pas de capture")}${t.imgPos?fig(t.imgPos,"Position",""):""}${fig(t.imgOut,"Après",t.status==="open"?"⏳ Trade en cours":"📷 Pas de capture")}</div>
+    <div class="tth">${fig(t.imgIn,"Avant","Pas de capture")}${t.imgPos?fig(t.imgPos,"MT4 / MT5",""):""}${fig(t.imgOut,"Après",t.status==="open"?"⏳ Trade en cours":"📷 Pas de capture")}</div>
     ${t.status==="open"?`<button class="btn green" style="margin:10px 0 0;padding:12px;font-size:15px" data-edit="${t.id}">✅ Compléter ce trade (sortie + résultat)</button>`:""}
   </div>`;
 }
@@ -835,7 +860,7 @@ function showDetail(id){
     h+=`<h3>Sortie</h3>`+drow("Issue",t.out?OUTL[t.out]:null)+drow("Ratio réalisé",fmtR(t.r))+drow("Date",fDate(t.closedTs))+drow("Durée",dur>60000?(hrs?hrs+" h ":"")+mins+" min":null)+drow("Prix de sortie",t.exit!=null?fmtN(t.exit):null)
       +drow("Plan respecté jusqu'au bout",t.plan?"👍 Oui":"👎 Non")+drow("Émotion",esc(t.emo)||null)+drow("Erreurs",t.errs.length?esc(t.errs.join(", ")):"Aucune");
     if(t.note)h+=`<div class="lbl">📝 Note</div><div class="card" style="margin:0;white-space:pre-wrap">${esc(t.note)}</div>`;
-    if(t.imgPos)h+=`<div data-imgwrap><div class="lbl">Capture de la prise de position</div><img class="dimg" data-k="${t.imgPos}" alt=""></div>`;
+    if(t.imgPos)h+=`<div data-imgwrap><div class="lbl">Graphique MT4 / MT5 (prise de position)</div><img class="dimg" data-k="${t.imgPos}" alt=""></div>`;
     if(t.imgOut)h+=`<div data-imgwrap><div class="lbl">Graphique après (sortie)</div><img class="dimg" data-k="${t.imgOut}" alt=""></div>`;
   }else{
   }
@@ -922,7 +947,7 @@ async function buildCard(t){
   });
   y+=30;
   if(noteLines.length){x.fillStyle="#9fb6e8";x.font="800 30px Montserrat, sans-serif";x.fillText("NOTE",P,y+30);y+=60;x.fillStyle="#ffffff";x.font="34px Inter, sans-serif";noteLines.forEach(l=>{x.fillText(l,P,y+34);y+=46});y+=30}
-  for(const [i,lbl] of [[iin,"GRAPHIQUE AVANT"],[ipos,"PRISE DE POSITION"],[iout,"GRAPHIQUE APRÈS"]]){if(!i)continue;
+  for(const [i,lbl] of [[iin,"GRAPHIQUE AVANT"],[ipos,"GRAPHIQUE MT4 / MT5"],[iout,"GRAPHIQUE APRÈS"]]){if(!i)continue;
     x.fillStyle="#9fb6e8";x.font="800 30px Montserrat, sans-serif";x.fillText(lbl,P,y+40);y+=70;
     const h=imgH(i);x.save();roundRect(x,P,y,CW,h,20);x.clip();x.drawImage(i,P,y,CW,h);x.restore();y+=h+20}
   x.fillStyle="#8fa3cf";x.font="28px Inter, sans-serif";x.textAlign="center";x.fillText("Journal de trading · King of Forex",W/2,H-50);
@@ -1156,7 +1181,7 @@ async function buildWeekTrade(t,i,n){
   if(confL.length){x.fillStyle="#9fb6e8";x.font="800 28px Montserrat, sans-serif";x.fillText("CONFIRMATION",P,y);y+=16;x.fillStyle="#ffffff";x.font="31px Inter, sans-serif";confL.forEach(l=>{y+=44;x.fillText(l,P,y)});y+=50}
   if(RS.length){x.fillStyle="#9fb6e8";x.font="800 28px Montserrat, sans-serif";x.fillText("POURQUOI J'AI PRIS CE TRADE",P,y);y+=20;
     RS.forEach(([l,ls])=>{y+=44;x.fillStyle="#8fa3cf";x.font="800 25px Montserrat, sans-serif";x.fillText(l.toUpperCase(),P,y);x.fillStyle="#ffffff";x.font="31px Inter, sans-serif";ls.forEach(s=>{y+=44;x.fillText(s,P,y)});y+=6});y+=50}
-  for(const [im,lbl] of [[iin,"GRAPHIQUE AVANT"],[ipos,"PRISE DE POSITION"],[iout,"GRAPHIQUE APRÈS"]]){if(!im)continue;const[w,h]=sz(im);
+  for(const [im,lbl] of [[iin,"GRAPHIQUE AVANT"],[ipos,"GRAPHIQUE MT4 / MT5"],[iout,"GRAPHIQUE APRÈS"]]){if(!im)continue;const[w,h]=sz(im);
     x.fillStyle="#9fb6e8";x.font="800 28px Montserrat, sans-serif";x.fillText(lbl,P,y);y+=24;const ix=P+(CW-w)/2;
     x.save();roundRect(x,ix,y,w,h,20);x.clip();x.drawImage(im,ix,y,w,h);x.restore();y+=h+56}
   x.fillStyle="#8fa3cf";x.font="26px Inter, sans-serif";x.textAlign="center";x.fillText("Journal de trading · King of Forex",W/2,y+30);x.textAlign="left";
