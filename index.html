@@ -660,7 +660,7 @@ function renderOpen(){
   shot("o-shot",O,"img","Capture de l'entrée",renderOpen);
   shot("o-shotOut",O,"imgOut","Capture de la sortie",renderOpen);
   renderXs();
-  const coach=!!(ACC&&ACC.id==="akinochoalim");
+  const coach=!!(ACC&&COACH_IDS.includes(ACC.id));
   $("anTitle").textContent=coach?"Mon analyse (pour le robot)":"Mon analyse";
   $("anHint").textContent=coach?"Décris ton raisonnement avec tes mots. Plus c'est précis, plus le robot pourra apprendre ta méthode. Tout est facultatif.":"Décris ton raisonnement avec tes mots : écrire pourquoi tu entres t'aide à rester discipliné et à progresser. Tout est facultatif.";
   chips("o-out",OUTS_F,O,"out",{cls:v=>v==="tp"||v==="partial"?"pos":v==="sl"?"neg":v==="open"?"":""},()=>{applyOut();renderOpen()});
@@ -1260,18 +1260,30 @@ function renderCloud(){const b=$("cloudBtn");if(!b)return;b.textContent=!ACC?"�
 $("cloudBtn").onclick=()=>{go("v-rules");setTimeout(()=>$("accCard").scrollIntoView({behavior:"smooth"}),60)};
 function since(ts){if(!ts)return "jamais";const m=Math.round((Date.now()-ts)/60000);return m<1?"à l'instant":m<60?`il y a ${m} min`:`il y a ${Math.round(m/60)} h`}
 let accMode="login";
+const COACH_IDS=["akinochoalim"];
+function tmpPw(){const c="abcdefghjkmnpqrstuvwxyz23456789";let s="";const a=new Uint32Array(8);crypto.getRandomValues(a);a.forEach(v=>s+=c[v%c.length]);return "kof-"+s}
 function renderAcc(){
   const c=$("accCard");if(!c)return;
   if(ACC){c.innerHTML=`<h2>☁️ Mon compte</h2><p class="sub">Connecté : <b style="color:var(--gold)">${esc(ACC.id)}</b>. Tes trades, captures et réglages sont synchronisés entre ton téléphone et ton ordinateur.</p>
     <div class="sumline"><span>Dernière synchro : <b>${since(SY.last)}</b></span>${SY.err?`<span style="color:var(--red)">${esc(SY.err)}</span>`:""}</div>
     <button class="btn main" id="accSync">🔄 Synchroniser maintenant</button>
-    <details style="margin-top:12px"><summary class="hint" style="cursor:pointer">Changer mon mot de passe</summary>
-      <input type="password" id="mdpOld" placeholder="Ancien mot de passe" style="margin-top:8px" autocomplete="current-password"><input type="password" id="mdpNew" placeholder="Nouveau mot de passe (6 caractères min.)" style="margin-top:8px" autocomplete="new-password">
-      <button class="btn ghost" id="mdpGo">Changer le mot de passe</button></details>
+    <details style="margin-top:12px"><summary class="hint" style="cursor:pointer">🔑 Nouveau mot de passe (même si tu as oublié l'ancien)</summary>
+      <p class="hint">Tu es déjà connecté ici, donc tu peux choisir un nouveau mot de passe sans l'ancien. Les autres appareils devront se reconnecter avec le nouveau.</p>
+      <input type="password" id="mdpNew" placeholder="Nouveau mot de passe (6 caractères min.)" style="margin-top:8px" autocomplete="new-password"><input type="password" id="mdpNew2" placeholder="Confirme le nouveau mot de passe" style="margin-top:8px" autocomplete="new-password">
+      <button class="btn ghost" id="mdpGo">Enregistrer le nouveau mot de passe</button></details>
+    ${COACH_IDS.includes(ACC.id)?`<details style="margin-top:12px"><summary class="hint" style="cursor:pointer;color:var(--gold)">👑 Coach : réinitialiser le mot de passe d'un apprenant</summary>
+      <p class="hint">L'apprenant a perdu son mot de passe sur tous ses appareils ? Mets son identifiant, valide, puis envoie-lui le mot de passe provisoire sur WhatsApp.</p>
+      <input id="cId" placeholder="Identifiant de l'apprenant" autocapitalize="none" spellcheck="false" style="margin-top:8px"><input id="cPw" placeholder="Mot de passe provisoire" autocapitalize="none" spellcheck="false" style="margin-top:8px" value="${tmpPw()}">
+      <button class="btn ghost" id="cGo">Réinitialiser son mot de passe</button></details>`:""}
     <button class="btn ghost" id="accOut">Se déconnecter de cet appareil</button>`;
     $("accSync").onclick=syncNow;
     $("accOut").onclick=()=>{ACC=null;localStorage.removeItem("kof_acc");SY.last=0;renderAcc();renderCloud();toast("Déconnecté. Tes trades restent sur cet appareil.")};
-    $("mdpGo").onclick=async()=>{try{const d=await api({a:"mdp",ancien:$("mdpOld").value,nouveau:$("mdpNew").value});ACC.tok=d.jeton;localStorage.setItem("kof_acc",JSON.stringify(ACC));toast("Mot de passe changé ✅");renderAcc()}catch(e){toast(e.message)}};
+    $("mdpGo").onclick=async()=>{const nv=$("mdpNew").value;if(nv.length<6)return toast("6 caractères minimum");if(nv!==$("mdpNew2").value)return toast("Les deux mots de passe ne sont pas identiques");
+      try{const d=await api({a:"mdp-neuf",nouveau:nv});ACC.tok=d.jeton;localStorage.setItem("kof_acc",JSON.stringify(ACC));toast("Nouveau mot de passe enregistré ✅ Note-le bien.");renderAcc()}catch(e){toast(e.message)}};
+    if($("cGo"))$("cGo").onclick=async()=>{const id=$("cId").value.trim().toLowerCase(),pw=$("cPw").value.trim();if(!id)return toast("Mets l'identifiant de l'apprenant");
+      try{await api({a:"coach-mdp",id,nouveau:pw});const msg=`👑 King of Forex — ton journal\nIdentifiant : ${id}\nMot de passe provisoire : ${pw}\nConnecte-toi, puis va dans Règles → Mon compte → Nouveau mot de passe pour en choisir un à toi.`;
+        try{await navigator.clipboard.writeText(msg);toast("Mot de passe réinitialisé ✅ Message copié, colle-le sur WhatsApp")}catch(_){toast("Mot de passe réinitialisé ✅ Provisoire : "+pw)}
+        $("cId").value="";$("cPw").value=tmpPw()}catch(e){toast(e.message)}};
     return}
   const L=accMode==="login";const keepId=$("accId")?$("accId").value:"";
   c.innerHTML=`<h2>☁️ ${L?"Me connecter":"Créer mon compte"}</h2>
@@ -1282,6 +1294,9 @@ function renderAcc(){
     ${SY.err?`<p class="hint" style="color:var(--red)">${esc(SY.err)}</p>`:""}
     <button class="btn main" id="accGo">${L?"Se connecter":"Créer mon compte"}</button>
     <button class="linkbtn" id="accSw">${L?"Pas encore de compte ? Créer un compte":"J'ai déjà un compte : me connecter"}</button>
+    ${L?`<details style="margin-top:6px"><summary class="linkbtn" style="display:inline;cursor:pointer">Mot de passe oublié ?</summary>
+      <div class="mk" style="margin-top:8px"><p class="hint" style="margin:0">📱 <b>Ton journal est encore connecté sur un autre appareil</b> (ton téléphone…) ? Ouvre-le, va dans <b>Règles → Mon compte → Nouveau mot de passe</b> : tu peux en choisir un nouveau sans l'ancien.</p>
+      <p class="hint">💬 <b>Connecté nulle part ?</b> Écris à ton coach King of Forex sur WhatsApp avec ton identifiant : il te donnera un mot de passe provisoire.</p></div></details>`:""}
     <p class="hint">Sans compte, ton journal reste uniquement sur cet appareil.</p>`;
   $("accId").value=keepId;
   $("accSw").onclick=()=>{accMode=L?"signup":"login";SY.err="";renderAcc()};
